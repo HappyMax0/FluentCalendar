@@ -15,8 +15,40 @@
             <RowDefinition Height="auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <DatePicker x:Uid="Interval_DatePicker1" Grid.Row="0" x:Name="datePicker1" Margin="24" />
-        <DatePicker x:Uid="Interval_DatePicker2" Grid.Row="1" x:Name="datePicker2" Margin="24" />
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="24" Spacing="12" VerticalAlignment="Bottom">
+            <DatePicker x:Uid="Interval_DatePicker1" x:Name="datePicker1" DateChanged="datePicker1_DateChanged" />
+            <Border x:Name="rocYearBadge1"
+                    Visibility="Collapsed"
+                    VerticalAlignment="Bottom"
+                    Height="32"
+                    Padding="12,0"
+                    CornerRadius="{StaticResource ControlCornerRadius}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <TextBlock x:Name="rocYearText1"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource BodyTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </Border>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="24" Spacing="12" VerticalAlignment="Bottom">
+            <DatePicker x:Uid="Interval_DatePicker2" x:Name="datePicker2" DateChanged="datePicker2_DateChanged" />
+            <Border x:Name="rocYearBadge2"
+                    Visibility="Collapsed"
+                    VerticalAlignment="Bottom"
+                    Height="32"
+                    Padding="12,0"
+                    CornerRadius="{StaticResource ControlCornerRadius}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <TextBlock x:Name="rocYearText2"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource BodyTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </Border>
+        </StackPanel>
         <Button x:Uid="Interval_Calculate" Grid.Row="2" x:Name="CalculateBtn" Margin="24" Click="CalculateBtn_Click" />
     </Grid>
 </Page>

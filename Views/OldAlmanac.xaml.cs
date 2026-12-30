@@ -43,7 +43,7 @@ public sealed partial class OldAlmanac : Page
             ViewModel = oldAlmanacViewModel;
 
             var chineseDay = Helper.GetChineseDay(new DateTime(selectedDay.Year, selectedDay.Month, selectedDay.Day), DateTime.Today, System.DayOfWeek.Monday, false);
-            ViewModel.SolarDate = $"{chineseDay.YearNo}年{chineseDay.MonthNo}月{chineseDay.DayNo}日";
+            ViewModel.SolarDate = Helper.AppendRocYear($"{chineseDay.YearNo}年{chineseDay.MonthNo}月{chineseDay.DayNo}日", chineseDay.YearNo);
             ViewModel.LunarDate = chineseDay.LunarDay;
             ViewModel.SixtyCycleDate = chineseDay.SixtyCycle;
             ViewModel.Recommends = chineseDay.Recommends;

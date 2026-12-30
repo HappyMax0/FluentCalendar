@@ -22,14 +22,31 @@ BorderThickness="1">
             <StackPanel Margin="6">
                 <TextBlock FontSize="24" TextWrapping="WrapWholeWords" Text="{Binding SixtyCycle, Mode=OneWay}"/>
                 <TextBlock FontSize="24" TextWrapping="WrapWholeWords" Foreground="Red" Text="{Binding LunarDay, Mode=OneWay}"/>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock FontSize="20"  Text="{Binding SolarDay, Mode=OneWay}"/>
-                    <TextBlock FontSize="20" Margin="10,0,0,0" Text="{Binding Constellation, Mode=OneWay}"/>
-                </StackPanel>
+                <TextBlock FontSize="20" TextWrapping="WrapWholeWords">
+                    <Run Text="{Binding SolarDay, Mode=OneWay}"/>
+                    <Run Text="  "/>
+                    <Run Text="{Binding Constellation, Mode=OneWay}"/>
+                </TextBlock>
                 <TextBlock FontSize="26" Text="{Binding LunarFestival, Mode=OneWay}" 
                    Visibility="{Binding LunarFestival, Converter={StaticResource NullToVisibilityConverter}}"/>
                 <TextBlock FontSize="26" Text="{Binding SolarFestival, Mode=OneWay}" 
                    Visibility="{Binding SolarFestival, Converter={StaticResource NullToVisibilityConverter}}"/>
+                <!-- 当天的法定节假日/调休，以及已同步账户的日程 -->
+                <ItemsControl ItemsSource="{Binding Events}" Margin="0,8,0,4">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,6" Padding="10,6" CornerRadius="4"
+                                    Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                <StackPanel>
+                                    <TextBlock FontSize="16" TextWrapping="WrapWholeWords" Text="{Binding Summary}"/>
+                                    <TextBlock FontSize="12" TextWrapping="WrapWholeWords"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               Text="{Binding Description}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
                 <TextBlock FontSize="16" TextWrapping="WrapWholeWords" Text="{Binding SolarTerms, Mode=OneWay}"/>
                 <TextBlock FontSize="16" Text="{Binding PlumRainDay}" Visibility="{Binding PlumRainDay, Converter={StaticResource NullToVisibilityConverter}}"/>
                 <TextBlock FontSize="16" Text="{Binding DogDay}" Visibility="{Binding DogDay, Converter={StaticResource NullToVisibilityConverter}}"/>

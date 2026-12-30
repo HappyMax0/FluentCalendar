@@ -34,6 +34,8 @@ namespace CalendarWinUI3.Views
         {
             InitializeComponent();
             this.Loaded += OldAlmanacPage_Loaded;
+            this.Unloaded += OldAlmanacPage_Unloaded;
+            ViewModel.PropertyChanged += ViewModel_PropertyChanged;
 
             var now = DateTime.Now;
             ViewModel.SelectedDay = new DateTimeOffset(now);
@@ -51,7 +53,27 @@ namespace CalendarWinUI3.Views
 
         private void OldAlmanacPage_Loaded(object sender, RoutedEventArgs e)
         {
+            HolidayProvider.Changed += OnHolidayChanged;
+            Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, ViewModel.SelectedDay);
             NavView_Navigate(typeof(OldAlmanac));
+        }
+
+        private void OldAlmanacPage_Unloaded(object sender, RoutedEventArgs e)
+        {
+            HolidayProvider.Changed -= OnHolidayChanged;
+        }
+
+        private void ViewModel_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(OldAlmanacViewModel.SelectedDay))
+            {
+                Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, ViewModel.SelectedDay);
+            }
+        }
+
+        private void OnHolidayChanged()
+        {
+            DispatcherQueue.TryEnqueue(() => Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, ViewModel.SelectedDay));
         }
 
         private void preBtn_Click(object sender, RoutedEventArgs e)

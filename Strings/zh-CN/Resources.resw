@@ -377,4 +377,109 @@
     <value>五行</value>
     <comment>Five Elements</comment>
   </data>
+  <data name="SettingsCard_HolidayRegion.Header" xml:space="preserve">
+    <value>节假日地区</value>
+  </data>
+  <data name="SettingsCard_HolidayRegion.Description" xml:space="preserve">
+    <value>日历中显示的法定节假日与调休所属地区</value>
+  </data>
+  <data name="Holiday_RegionComboBox.Header" xml:space="preserve">
+    <value>地区</value>
+  </data>
+  <data name="Holiday_Region_China.Content" xml:space="preserve">
+    <value>中国大陆</value>
+  </data>
+  <data name="Holiday_Region_HongKong.Content" xml:space="preserve">
+    <value>香港特别行政区</value>
+  </data>
+  <data name="Holiday_Region_Macau.Content" xml:space="preserve">
+    <value>澳门特别行政区</value>
+  </data>
+  <data name="Holiday_Region_Taiwan.Content" xml:space="preserve">
+    <value>台澎金马</value>
+  </data>
+  <data name="SettingsCard_Accounts.Text" xml:space="preserve">
+    <value>账户与同步</value>
+  </data>
+  <data name="SettingsCard_Account_Microsoft.Header" xml:space="preserve">
+    <value>Microsoft 账户（Outlook / Microsoft 365）</value>
+  </data>
+  <data name="SettingsCard_Account_Google.Header" xml:space="preserve">
+    <value>Google 账户（Google 日历）</value>
+  </data>
+  <data name="SettingsCard_Account_ClientId.Header" xml:space="preserve">
+    <value>OAuth 客户端 ID</value>
+  </data>
+  <data name="SettingsCard_Account_ClientId.Description" xml:space="preserve">
+    <value>登录前需要填写。请在对应平台的开发者控制台注册应用获取。</value>
+  </data>
+  <data name="SettingsCard_Account_ClientSecret.Header" xml:space="preserve">
+    <value>OAuth 客户端密钥</value>
+  </data>
+  <data name="SettingsCard_Sync.Header" xml:space="preserve">
+    <value>同步日历</value>
+  </data>
+  <data name="SettingsCard_Sync_Btn.Content" xml:space="preserve">
+    <value>立即同步</value>
+  </data>
+  <data name="Account_Connect" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Account_Disconnect" xml:space="preserve">
+    <value>断开连接</value>
+  </data>
+  <data name="Account_Connecting" xml:space="preserve">
+    <value>等待浏览器登录...</value>
+  </data>
+  <data name="Account_NotConnected" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="Account_ConnectedAs" xml:space="preserve">
+    <value>已连接：{0}</value>
+  </data>
+  <data name="Account_NotConfigured" xml:space="preserve">
+    <value>请先在展开的设置项中填写 OAuth 客户端 ID。</value>
+  </data>
+  <data name="Account_ConnectFailed" xml:space="preserve">
+    <value>无法连接账户</value>
+  </data>
+  <data name="Sync_NoAccounts" xml:space="preserve">
+    <value>尚未连接账户</value>
+  </data>
+  <data name="Sync_Syncing" xml:space="preserve">
+    <value>正在同步...</value>
+  </data>
+  <data name="Sync_NeverSynced" xml:space="preserve">
+    <value>尚未同步</value>
+  </data>
+  <data name="Sync_LastSynced" xml:space="preserve">
+    <value>上次同步：{0}</value>
+  </data>
+  <data name="Sync_Failed" xml:space="preserve">
+    <value>同步失败：{0}</value>
+  </data>
+  <data name="Holiday_DayOff" xml:space="preserve">
+    <value>放假</value>
+  </data>
+  <data name="Holiday_MakeupWork" xml:space="preserve">
+    <value>补班</value>
+  </data>
+  <data name="Event_AllDay" xml:space="preserve">
+    <value>全天</value>
+  </data>
+  <data name="Event_Untitled" xml:space="preserve">
+    <value>(无标题)</value>
+  </data>
+  <data name="Dialog_OK" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="Holiday_RocYear" xml:space="preserve">
+    <value>民国 {0} 年</value>
+  </data>
+  <data name="Holiday_BeforeRocYear" xml:space="preserve">
+    <value>民国前 {0} 年</value>
+  </data>
+  <data name="Date_WithRocYear" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
-﻿using Microsoft.UI.Xaml;
+﻿using CalendarWinUI3.Models.Accounts;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using System;
 using System.Collections.Generic;
@@ -18,6 +19,47 @@ namespace CalendarWinUI3.Models.Utils
 {
     public static class Helper
     {
+        public static bool ShowRocYear => HolidayProvider.Region == HolidayRegion.Taiwan;
+
+        /// <summary>
+        /// 格式化民国纪年（1912 年为民国 1 年，1911 年为民国前 1 年）。
+        /// </summary>
+        public static string FormatRocYear(int year)
+        {
+            int rocYear = year - 1911;
+            return rocYear >= 1
+                ? string.Format(Loc.Get("Holiday_RocYear", "民國 {0} 年"), rocYear)
+                : string.Format(Loc.Get("Holiday_BeforeRocYear", "民國前 {0} 年"), 1 - rocYear);
+        }
+
+        /// <summary>
+        /// 当地区为台澎金马时，在公元日期/年份文本后附带民国纪年。
+        /// </summary>
+        public static string AppendRocYear(string text, int year)
+        {
+            if (!ShowRocYear) return text;
+            return string.Format(Loc.Get("Date_WithRocYear", "{0}（{1}）"), text, FormatRocYear(year));
+        }
+
+        /// <summary>
+        /// 更新日期选择器旁边的民国纪年徽章。
+        /// </summary>
+        public static void UpdateRocYearBadge(FrameworkElement badge, Microsoft.UI.Xaml.Controls.TextBlock textBlock, DateTimeOffset? date)
+        {
+            if (badge == null || textBlock == null) return;
+
+            if (ShowRocYear)
+            {
+                int year = date.HasValue && date.Value.Year > 1601 ? date.Value.Year : DateTime.Now.Year;
+                textBlock.Text = FormatRocYear(year);
+                badge.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                badge.Visibility = Visibility.Collapsed;
+            }
+        }
+
         public static List<Day> GetDayList(DateTimeOffset time, DayOfWeek firstDayOfWeek = DayOfWeek.Sunday, bool isShowWeekNo = false)
         {
             List<Day> dayList = new List<Day>();
@@ -67,28 +109,7 @@ namespace CalendarWinUI3.Models.Utils
 
                 var singleDay = new Day(dateTime.Year, dateTime.Month, dateTime.Day) { WeekNo = weekNo, ShowWeekNo = showWeekNo, LunarDay = lunarDayStr };
 
-                bool isHoliday = false;
-                bool isOverrideWorkday = false;
-                string name = string.Empty;
-                var holidayData = HolidayProvider.HolidayDatas.FirstOrDefault(h => h.Year == dateTime.Year);
-                if (holidayData != null)
-                {
-                    var holidayDay = holidayData.Days.FirstOrDefault(x => x.Date == dateTime);
-                    if (holidayDay != null)
-                    {
-                        isHoliday = holidayDay.IsOffDay;
-                        isOverrideWorkday = !holidayDay.IsOffDay;
-                        name = holidayDay.Name;
-                    }
-                }
-
-                singleDay.IsHoliday = isHoliday;
-                if (isHoliday)
-                    singleDay.EventList.Add(new Time() { Summary = name });
-
-                singleDay.IsWorkdayOverride = isOverrideWorkday && !string.IsNullOrEmpty(name);
-                if (isOverrideWorkday)
-                    singleDay.EventList.Add(new Time() { Summary = name });
+                ApplyHolidayInfo(singleDay, dateTime);
 
                 dayList.Add(singleDay);
             }
@@ -128,29 +149,7 @@ namespace CalendarWinUI3.Models.Utils
 
                 var singleDay = new Day(currentYear, currentMonth, day) { Week = week, WeekNo = weekNo, ShowWeekNo = showWeekNo, IsToday = isToday, IsCurrentMonth = true, LunarDay = lunarDayStr };
 
-                bool isHoliday = false;
-                bool isOverrideWorkday = false;
-                string name = string.Empty;
-                var holidayData = HolidayProvider.HolidayDatas.FirstOrDefault(h => h.Year == dateTime.Year);
-                if (holidayData != null)
-                {
-                    var holidayDay = holidayData.Days.FirstOrDefault(x => x.Date == dateTime);
-                    if (holidayDay != null)
-                    {
-                        isHoliday = holidayDay.IsOffDay;
-                        isOverrideWorkday = !holidayDay.IsOffDay;
-                        name = holidayDay.Name;
-                    }
-                }
-
-                singleDay.IsHoliday = isHoliday;
-                if (isHoliday)
-                    singleDay.EventList.Add(new Time() { Summary = name });
-
-
-                singleDay.IsWorkdayOverride = isOverrideWorkday && !string.IsNullOrEmpty(name);
-                if (isOverrideWorkday)
-                    singleDay.EventList.Add(new Time() { Summary = name });
+                ApplyHolidayInfo(singleDay, dateTime);
 
                 dayList.Add(singleDay);
             }
@@ -189,28 +188,7 @@ namespace CalendarWinUI3.Models.Utils
 
                 Day singleDay = new Day(dateTime.Year, dateTime.Month, dateTime.Day) { WeekNo = weekNo, ShowWeekNo = showWeekNo, LunarDay = lunarDayStr };
 
-                bool isHoliday = false;
-                bool isOverrideWorkday = false;
-                string name = string.Empty;
-                var holidayData = HolidayProvider.HolidayDatas.FirstOrDefault(h => h.Year == dateTime.Year);
-                if (holidayData != null)
-                {
-                    var holidayDay = holidayData.Days.FirstOrDefault(x => x.Date == dateTime);
-                    if (holidayDay != null)
-                    {
-                        isHoliday = holidayDay.IsOffDay;
-                        isOverrideWorkday = !holidayDay.IsOffDay;
-                        name = holidayDay.Name;
-                    }
-                }
-
-                singleDay.IsHoliday = isHoliday;
-                if (isHoliday)
-                    singleDay.EventList.Add(new Time() { Summary = name });
-
-                singleDay.IsWorkdayOverride = isOverrideWorkday && !string.IsNullOrEmpty(name); ;
-                if (isOverrideWorkday)
-                    singleDay.EventList.Add(new Time() { Summary = name });
+                ApplyHolidayInfo(singleDay, dateTime);
 
                 dayList.Add(singleDay);
             }
@@ -219,6 +197,52 @@ namespace CalendarWinUI3.Models.Utils
         }
 
 
+        /// <summary>
+        /// 把当天的法定节假日/调休信息，以及已同步账户的日程，填充到日历格子上。
+        /// </summary>
+        private static void ApplyHolidayInfo(Day singleDay, DateTime dateTime)
+        {
+            var holidayDay = HolidayProvider.GetHolidayDay(dateTime);
+            if (holidayDay != null)
+            {
+                singleDay.IsHoliday = holidayDay.IsOffDay;
+                singleDay.IsWorkdayOverride = !holidayDay.IsOffDay && !string.IsNullOrEmpty(holidayDay.Name);
+                singleDay.EventList.Add(new Time() { Summary = holidayDay.Name });
+            }
+
+            var syncedEvents = CalendarSyncService.GetEvents(dateTime);
+            if (syncedEvents.Count > 0)
+            {
+                singleDay.HasSyncedEvents = true;
+                foreach (var syncedEvent in syncedEvents)
+                    singleDay.EventList.Add(ToTime(syncedEvent));
+            }
+        }
+
+        public static Time ToTime(SyncedEvent syncedEvent)
+        {
+            string timeText = syncedEvent.IsAllDay
+                ? Loc.Get("Event_AllDay", "全天")
+                : $"{syncedEvent.Start:HH:mm} – {syncedEvent.End:HH:mm}";
+
+            if (!string.IsNullOrWhiteSpace(syncedEvent.Location))
+                timeText += " · " + syncedEvent.Location;
+
+            string source = syncedEvent.Provider == AccountProviderType.Microsoft ? "Microsoft" : "Google";
+            if (!string.IsNullOrWhiteSpace(syncedEvent.CalendarName))
+                source += " · " + syncedEvent.CalendarName;
+
+            return new Time()
+            {
+                Summary = string.IsNullOrWhiteSpace(syncedEvent.Title) ? Loc.Get("Event_Untitled", "(无标题)") : syncedEvent.Title,
+                Description = timeText + "\n" + source,
+                StartTime = syncedEvent.Start,
+                EndTime = syncedEvent.End,
+                IsAllDay = syncedEvent.IsAllDay,
+                Location = syncedEvent.Location,
+                Source = syncedEvent.Provider.ToString(),
+            };
+        }
         public static List<ChineseDay> GetChineseDays(DateTimeOffset time, DayOfWeek firstDayOfWeek = DayOfWeek.Sunday, bool isShowWeekNo = false)
         {
             DateTime today = DateTime.Today;
@@ -267,13 +291,20 @@ namespace CalendarWinUI3.Models.Utils
             chineseDay.MonthNo = weekDate.Month;
             chineseDay.Events = new();
 
-            var holidayData = HolidayProvider.HolidayDatas.FirstOrDefault(h => h.Year == weekDate.Year);
-            if (holidayData != null)
-            {
-                var holidayDateTime = holidayData.Days.FirstOrDefault(x => x.Date == weekDate.Date);
-                if (holidayDateTime != null)
-                    chineseDay.Events.Add(new Time() { Summary = holidayDateTime.Name, Description = holidayDateTime.IsOffDay ? "放假" : "补班" });
-            }
+            var holidayDay = HolidayProvider.GetHolidayDay(weekDate);
+            if (holidayDay != null)
+                chineseDay.Events.Add(new Time()
+                {
+                    Summary = holidayDay.Name,
+                    Description = holidayDay.IsOffDay ? Loc.Get("Holiday_DayOff", "放假") : Loc.Get("Holiday_MakeupWork", "补班"),
+                    IsAllDay = true,
+                    StartTime = weekDate.Date,
+                    EndTime = weekDate.Date.AddDays(1)
+                });
+
+            // 已同步账户(Microsoft / Google)的日程
+            foreach (var syncedEvent in CalendarSyncService.GetEvents(weekDate))
+                chineseDay.Events.Add(ToTime(syncedEvent));
 
 
             //公历
@@ -294,7 +325,7 @@ namespace CalendarWinUI3.Models.Utils
             // 忌：破土, 出行, 栽种
             List<Taboo> avoids = lunarDay.Avoids;
 
-            chineseDay.SolarDay = $"{solarDay.Year}/{solarDay.Month}/{solarDay.Day}";
+            chineseDay.SolarDay = AppendRocYear($"{solarDay.Year}/{solarDay.Month}/{solarDay.Day}", solarDay.Year);
             //干支日期
             SixtyCycleDay sixtyCycleDay = solarDay.GetSixtyCycleDay();
             chineseDay.SixtyCycle = sixtyCycleDay.ToString();

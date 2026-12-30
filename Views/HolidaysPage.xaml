@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="CalendarWinUI3.Views.HolidaysPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -28,7 +28,37 @@
             <RowDefinition Height="auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <DatePicker x:Uid="Holiday_DatePicker" x:Name="datePicker" Margin="24,0" DateChanged="datePicker_DateChanged"/>
+        <StackPanel Orientation="Horizontal" Margin="24,0" Spacing="24" VerticalAlignment="Bottom">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                <DatePicker x:Uid="Holiday_DatePicker" x:Name="datePicker"
+                            DayVisible="False" MonthVisible="False"
+                            DateChanged="datePicker_DateChanged">
+                    <DatePicker.Resources>
+                        <x:Double x:Key="DatePickerThemeMinWidth">120</x:Double>
+                    </DatePicker.Resources>
+                </DatePicker>
+                <Border x:Name="rocYearBadge"
+                        Visibility="Collapsed"
+                        VerticalAlignment="Bottom"
+                        Height="32"
+                        Padding="12,0"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1">
+                    <TextBlock x:Name="rocYearText"
+                               VerticalAlignment="Center"
+                               Style="{StaticResource BodyTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                </Border>
+            </StackPanel>
+            <ComboBox x:Uid="Holiday_RegionComboBox" x:Name="regionComboBox" MinWidth="160" SelectionChanged="regionComboBox_SelectionChanged">
+                <ComboBoxItem x:Uid="Holiday_Region_China" Tag="CN"/>
+                <ComboBoxItem x:Uid="Holiday_Region_HongKong" Tag="HK"/>
+                <ComboBoxItem x:Uid="Holiday_Region_Macau" Tag="MO"/>
+                <ComboBoxItem x:Uid="Holiday_Region_Taiwan" Tag="TW"/>
+            </ComboBox>
+        </StackPanel>
 
         <Pivot Grid.Row="1" Margin="12,12,0,0">
             <PivotItem x:Uid="Holiday_Header_Holidays" Header="Holidays">

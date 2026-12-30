@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="CalendarWinUI3.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -93,6 +93,53 @@
                     <ToggleSwitch x:Name="ShowWeekNoSwitch" Toggled="ShowWeekNoSwitch_Toggled" />
                 </toolkit:SettingsCard>
 
+                <toolkit:SettingsCard x:Uid="SettingsCard_HolidayRegion">
+                    <toolkit:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE774;" />
+                    </toolkit:SettingsCard.HeaderIcon>
+                    <ComboBox x:Name="holidayRegionComboBox" MinWidth="160" SelectionChanged="holidayRegionComboBox_SelectionChanged">
+                        <ComboBoxItem x:Uid="Holiday_Region_China" Tag="CN" />
+                        <ComboBoxItem x:Uid="Holiday_Region_HongKong" Tag="HK" />
+                        <ComboBoxItem x:Uid="Holiday_Region_Macau" Tag="MO" />
+                        <ComboBoxItem x:Uid="Holiday_Region_Taiwan" Tag="TW" />
+                    </ComboBox>
+                </toolkit:SettingsCard>
+
+                <TextBlock x:Uid="SettingsCard_Accounts" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                <toolkit:SettingsExpander x:Uid="SettingsCard_Account_Microsoft" x:Name="microsoftExpander">
+                    <toolkit:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE77B;" />
+                    </toolkit:SettingsExpander.HeaderIcon>
+                    <Button x:Name="microsoftConnectBtn" Click="microsoftConnectBtn_Click" />
+                    <toolkit:SettingsExpander.Items>
+                        <toolkit:SettingsCard x:Uid="SettingsCard_Account_ClientId">
+                            <TextBox x:Name="microsoftClientIdBox" Width="320" TextChanged="microsoftClientIdBox_TextChanged" />
+                        </toolkit:SettingsCard>
+                    </toolkit:SettingsExpander.Items>
+                </toolkit:SettingsExpander>
+                <toolkit:SettingsExpander x:Uid="SettingsCard_Account_Google" x:Name="googleExpander">
+                    <toolkit:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE77B;" />
+                    </toolkit:SettingsExpander.HeaderIcon>
+                    <Button x:Name="googleConnectBtn" Click="googleConnectBtn_Click" />
+                    <toolkit:SettingsExpander.Items>
+                        <toolkit:SettingsCard x:Uid="SettingsCard_Account_ClientId">
+                            <TextBox x:Name="googleClientIdBox" Width="320" TextChanged="googleClientIdBox_TextChanged" />
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Uid="SettingsCard_Account_ClientSecret">
+                            <PasswordBox x:Name="googleClientSecretBox" Width="320" PasswordChanged="googleClientSecretBox_PasswordChanged" />
+                        </toolkit:SettingsCard>
+                    </toolkit:SettingsExpander.Items>
+                </toolkit:SettingsExpander>
+                <toolkit:SettingsCard x:Uid="SettingsCard_Sync" x:Name="syncCard">
+                    <toolkit:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE895;" />
+                    </toolkit:SettingsCard.HeaderIcon>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <ProgressRing x:Name="syncRing" Width="20" Height="20" IsActive="False" />
+                        <Button x:Uid="SettingsCard_Sync_Btn" x:Name="syncBtn" Click="syncBtn_Click" />
+                    </StackPanel>
+                </toolkit:SettingsCard>
                 <TextBlock x:Uid="SettingsCard_Data" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
                 <toolkit:SettingsCard x:Uid="SettingsCard_Data_Reset">
                     <toolkit:SettingsCard.HeaderIcon>

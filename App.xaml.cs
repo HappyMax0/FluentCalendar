@@ -56,6 +56,9 @@ namespace CalendarWinUI3
             M_Window = WindowHelper.CreateWindow();
             M_Window.Activate();
 
+            // 读取已同步账户的日程缓存，并在后台开始同步(未连接账户时什么也不做)
+            CalendarWinUI3.Models.Accounts.CalendarSyncService.Start();
+
             var theme = ThemeHelper.GetSavedTheme();
             if (!"Default".Equals(theme))
                 ThemeHelper.RootTheme = CommonHelper.GetEnum<ElementTheme>(theme);

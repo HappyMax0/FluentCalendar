@@ -43,6 +43,17 @@ namespace CalendarWinUI3.Models
         }
         private string _Description;
 
+        /// <summary>
+        /// 事件来源，例如 "Microsoft"、"Google"，节假日为空
+        /// </summary>
+        public string Source { get; set; }
+
+        public string Location { get; set; }
+
+        public bool IsAllDay { get; set; }
+
+        public DateTime EndTime { get; set; }
+
         public event PropertyChangedEventHandler PropertyChanged;
 
         protected void OnPropertyChanged([CallerMemberName] string propertyName = null) =>

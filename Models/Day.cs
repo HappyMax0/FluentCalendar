@@ -25,6 +25,11 @@ namespace CalendarWinUI3.Models
 
         public bool IsWorkdayOverride { get; set; }
 
+        /// <summary>
+        /// 当天是否有从 Microsoft / Google 账号同步来的日程
+        /// </summary>
+        public bool HasSyncedEvents { get; set; }
+
         public List<Time> EventList { get; set; } = new List<Time>();
 
         public Day(int year, int month, int day)

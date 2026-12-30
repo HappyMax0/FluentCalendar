@@ -30,6 +30,25 @@ namespace CalendarWinUI3.Views
         public HolidaysPage()
         {
             InitializeComponent();
+
+            regionComboBox.SelectedItem = regionComboBox.Items
+                .Cast<ComboBoxItem>()
+                .FirstOrDefault(item => item.Tag.ToString() == HolidayProvider.Region.ToCode());
+
+            Loaded += (s, e) => HolidayProvider.Changed += OnHolidayDataChanged;
+            Unloaded += (s, e) => HolidayProvider.Changed -= OnHolidayDataChanged;
+        }
+
+        private void OnHolidayDataChanged()
+        {
+            // 数据加载完成 / 地区切换后重新生成列表
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                int year = GetSelectedYear();
+                Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, datePicker.Date);
+                getHolidayDatas(year);
+                getSolarTerm(year);
+            });
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -37,18 +56,40 @@ namespace CalendarWinUI3.Views
             base.OnNavigatedTo(e);
 
             datePicker.Date = DateTime.Now;
-            getHolidayDatas(datePicker.Date.Year);
-            getSolarTerm(datePicker.Date.Year);
+            int year = datePicker.Date.Year;
+            Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, datePicker.Date);
+            _ = HolidayProvider.GetHolidayData(year);
+            getHolidayDatas(year);
+            getSolarTerm(year);
         }
 
         private void datePicker_DateChanged(object sender, DatePickerValueChangedEventArgs e)
         {
-            if(e.NewDate.Year != e.OldDate.Year)
+            if (e.NewDate.Year != e.OldDate.Year)
             {
+                Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, e.NewDate);
+                _ = HolidayProvider.GetHolidayData(e.NewDate.Year);
                 getHolidayDatas(e.NewDate.Year);
-                getSolarTerm(datePicker.Date.Year);
+                getSolarTerm(e.NewDate.Year);
             }
-            
+        }
+
+        private void regionComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (regionComboBox.SelectedItem is ComboBoxItem item)
+            {
+                // 切换后 HolidayProvider 会清空数据并触发 Changed，列表随之刷新
+                HolidayProvider.SetRegion(HolidayRegionExtensions.FromCode(item.Tag.ToString()));
+                int year = GetSelectedYear();
+                Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, datePicker.Date);
+                _ = HolidayProvider.GetHolidayData(year);
+                getSolarTerm(year);
+            }
+        }
+
+        private int GetSelectedYear()
+        {
+            return datePicker.Date.Year > 1601 ? datePicker.Date.Year : DateTime.Now.Year;
         }
 
         private void getHolidayDatas(int year)
@@ -71,12 +112,12 @@ namespace CalendarWinUI3.Views
                     if (item.IsOffDay)
                     {
                         //放假
-                        holiday.Holidays.Add(item.Date.ToString("yyyy/MM/dd"));
+                        holiday.Holidays.Add(Helper.AppendRocYear(item.Date.ToString("yyyy/MM/dd"), item.Date.Year));
                     }
                     else
                     {
                         //上班
-                        holiday.Workdays.Add(item.Date.ToString("yyyy/MM/dd"));
+                        holiday.Workdays.Add(Helper.AppendRocYear(item.Date.ToString("yyyy/MM/dd"), item.Date.Year));
                     }
                 }
             }

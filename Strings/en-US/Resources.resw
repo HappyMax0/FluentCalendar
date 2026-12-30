@@ -312,4 +312,109 @@
   <data name="OldAlmanacPage_NineStar.Text" xml:space="preserve">
     <value>Five Elements</value>
   </data>
+  <data name="SettingsCard_HolidayRegion.Header" xml:space="preserve">
+    <value>Holiday region</value>
+  </data>
+  <data name="SettingsCard_HolidayRegion.Description" xml:space="preserve">
+    <value>Region of the public holidays and adjusted working days shown in the calendar</value>
+  </data>
+  <data name="Holiday_RegionComboBox.Header" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="Holiday_Region_China.Content" xml:space="preserve">
+    <value>Mainland China</value>
+  </data>
+  <data name="Holiday_Region_HongKong.Content" xml:space="preserve">
+    <value>Hong Kong SAR</value>
+  </data>
+  <data name="Holiday_Region_Macau.Content" xml:space="preserve">
+    <value>Macao SAR</value>
+  </data>
+  <data name="Holiday_Region_Taiwan.Content" xml:space="preserve">
+    <value>Taiwan, Penghu, Kinmen and Matsu</value>
+  </data>
+  <data name="SettingsCard_Accounts.Text" xml:space="preserve">
+    <value>Accounts and sync</value>
+  </data>
+  <data name="SettingsCard_Account_Microsoft.Header" xml:space="preserve">
+    <value>Microsoft account (Outlook / Microsoft 365)</value>
+  </data>
+  <data name="SettingsCard_Account_Google.Header" xml:space="preserve">
+    <value>Google account (Google Calendar)</value>
+  </data>
+  <data name="SettingsCard_Account_ClientId.Header" xml:space="preserve">
+    <value>OAuth client ID</value>
+  </data>
+  <data name="SettingsCard_Account_ClientId.Description" xml:space="preserve">
+    <value>Required before signing in. Register an app in the provider&apos;s developer console to get one.</value>
+  </data>
+  <data name="SettingsCard_Account_ClientSecret.Header" xml:space="preserve">
+    <value>OAuth client secret</value>
+  </data>
+  <data name="SettingsCard_Sync.Header" xml:space="preserve">
+    <value>Sync calendars</value>
+  </data>
+  <data name="SettingsCard_Sync_Btn.Content" xml:space="preserve">
+    <value>Sync now</value>
+  </data>
+  <data name="Account_Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Account_Disconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="Account_Connecting" xml:space="preserve">
+    <value>Waiting for browser sign-in...</value>
+  </data>
+  <data name="Account_NotConnected" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="Account_ConnectedAs" xml:space="preserve">
+    <value>Connected: {0}</value>
+  </data>
+  <data name="Account_NotConfigured" xml:space="preserve">
+    <value>Please enter the OAuth client ID in the expanded settings first.</value>
+  </data>
+  <data name="Account_ConnectFailed" xml:space="preserve">
+    <value>Unable to connect</value>
+  </data>
+  <data name="Sync_NoAccounts" xml:space="preserve">
+    <value>No account connected</value>
+  </data>
+  <data name="Sync_Syncing" xml:space="preserve">
+    <value>Syncing...</value>
+  </data>
+  <data name="Sync_NeverSynced" xml:space="preserve">
+    <value>Not synced yet</value>
+  </data>
+  <data name="Sync_LastSynced" xml:space="preserve">
+    <value>Last synced: {0}</value>
+  </data>
+  <data name="Sync_Failed" xml:space="preserve">
+    <value>Sync failed: {0}</value>
+  </data>
+  <data name="Holiday_DayOff" xml:space="preserve">
+    <value>Day off</value>
+  </data>
+  <data name="Holiday_MakeupWork" xml:space="preserve">
+    <value>Working day</value>
+  </data>
+  <data name="Event_AllDay" xml:space="preserve">
+    <value>All day</value>
+  </data>
+  <data name="Event_Untitled" xml:space="preserve">
+    <value>(No title)</value>
+  </data>
+  <data name="Dialog_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Holiday_RocYear" xml:space="preserve">
+    <value>ROC {0}</value>
+  </data>
+  <data name="Holiday_BeforeRocYear" xml:space="preserve">
+    <value>Before ROC {0}</value>
+  </data>
+  <data name="Date_WithRocYear" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
 </root>

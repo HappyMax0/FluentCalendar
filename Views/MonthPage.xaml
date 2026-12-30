@@ -65,6 +65,11 @@
 
                     <Ellipse Grid.Row="3" Width="10" Height="10" Fill="Red" 
          Visibility="{x:Bind IsWorkdayOverride, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                    <!-- 已同步账户(Microsoft / Google)当天有日程 -->
+                    <Ellipse Grid.Row="3" Width="6" Height="6" Margin="0,0,6,0" HorizontalAlignment="Right"
+                             Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                             Visibility="{x:Bind HasSyncedEvents, Converter={StaticResource BoolToVisibilityConverter}}"/>
                 </Grid>
             </Border>
         </DataTemplate>

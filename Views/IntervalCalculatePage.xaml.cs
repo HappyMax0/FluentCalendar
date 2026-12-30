@@ -1,3 +1,4 @@
+using CalendarWinUI3.Models.Utils;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.ApplicationModel.Resources;
@@ -17,6 +18,33 @@ namespace CalendarWinUI3.Views
         public IntervalCalculatePage()
         {
             InitializeComponent();
+            Loaded += (s, e) =>
+            {
+                HolidayProvider.Changed += OnHolidayChanged;
+                UpdateRocYears();
+            };
+            Unloaded += (s, e) => HolidayProvider.Changed -= OnHolidayChanged;
+        }
+
+        private void OnHolidayChanged()
+        {
+            DispatcherQueue.TryEnqueue(UpdateRocYears);
+        }
+
+        private void UpdateRocYears()
+        {
+            Helper.UpdateRocYearBadge(rocYearBadge1, rocYearText1, datePicker1.Date);
+            Helper.UpdateRocYearBadge(rocYearBadge2, rocYearText2, datePicker2.Date);
+        }
+
+        private void datePicker1_DateChanged(object sender, DatePickerValueChangedEventArgs e)
+        {
+            Helper.UpdateRocYearBadge(rocYearBadge1, rocYearText1, e.NewDate);
+        }
+
+        private void datePicker2_DateChanged(object sender, DatePickerValueChangedEventArgs e)
+        {
+            Helper.UpdateRocYearBadge(rocYearBadge2, rocYearText2, e.NewDate);
         }
 
         private async void CalculateBtn_Click(object sender, RoutedEventArgs e)

@@ -29,6 +29,7 @@ namespace CalendarWinUI3.Views
             this.InitializeComponent();
             this.Loaded += MainPage_Loaded;
             this.Unloaded += MainPage_Unloaded;
+            ViewModel.PropertyChanged += ViewModel_PropertyChanged;
 
             ApplicationDataContainer localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
             if(localSettings.Values["ShowClockSeconds"] is bool showClockSeconds)
@@ -55,6 +56,20 @@ namespace CalendarWinUI3.Views
         private void MainPage_Unloaded(object sender, RoutedEventArgs e)
         {
             _timer?.Stop();
+            HolidayProvider.Changed -= OnHolidayChanged;
+        }
+
+        private void ViewModel_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(MainViewModel.SelectedDay))
+            {
+                Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, ViewModel.SelectedDay);
+            }
+        }
+
+        private void OnHolidayChanged()
+        {
+            DispatcherQueue.TryEnqueue(() => Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, ViewModel.SelectedDay));
         }
 
         private void _timer_Tick(object sender, object e)
@@ -65,6 +80,8 @@ namespace CalendarWinUI3.Views
 
         private void MainPage_Loaded(object sender, RoutedEventArgs e)
         {
+            HolidayProvider.Changed += OnHolidayChanged;
+            Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, ViewModel.SelectedDay);
             NavView_Navigate(typeof(MonthPage));
         }
 
@@ -93,7 +110,7 @@ namespace CalendarWinUI3.Views
 
                         break;
                     case "Week":
-                        // ¼ÆËãÖÜÈÕµÄÈÕÆÚ
+                        // è®¡ç®—å‘¨æ—¥çš„æ—¥æœŸ
                         int daysToSunday = (int)time.DayOfWeek;
 
                         ViewModel.SelectedDay = time.AddDays(-7).Date;
@@ -128,7 +145,7 @@ namespace CalendarWinUI3.Views
                     case "Month":
                         if (time.Month == 12)
                         {
-                            //µ±Ç°Îª12ÔÂ£¬Äê·İ+1
+                            //å½“å‰ä¸º12æœˆï¼Œå¹´ä»½+1
                             ViewModel.SelectedDay = new DateTime(time.Year + 1, 1, 1);
 
                             await HolidayProvider.GetHolidayData(time.Year);
@@ -144,7 +161,7 @@ namespace CalendarWinUI3.Views
 
                         break;
                     case "Week":
-                        // ¼ÆËãÖÜÈÕµÄÈÕÆÚ
+                        // è®¡ç®—å‘¨æ—¥çš„æ—¥æœŸ
                         /*int daysToSunday = (int)Time.DayOfWeek; // DayOfWeek.Sunday = 0
                         Time = Time.AddDays(-daysToSunday).Date;*/
 
@@ -235,10 +252,10 @@ namespace CalendarWinUI3.Views
 
         private async void calendarDatePicker_DateChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args)
         {
-            // ¼ì²éÊÇ·ñÑ¡ÔñÁËÓĞĞ§ÈÕÆÚ
+            // æ£€æŸ¥æ˜¯å¦é€‰æ‹©äº†æœ‰æ•ˆæ—¥æœŸ
             if (args.NewDate.HasValue && !ViewModel.IsUpdatingDateFromCode)
             {
-                ViewModel.SelectedDay = args.NewDate.Value.Date; // »ñÈ¡Ñ¡ÔñµÄÈÕÆÚ
+                ViewModel.SelectedDay = args.NewDate.Value.Date; // è·å–é€‰æ‹©çš„æ—¥æœŸ
 
                 if(args.OldDate == null || args.NewDate.Value.Year != args.OldDate.Value.Year)
                     await HolidayProvider.GetHolidayData(args.NewDate.Value.Year);

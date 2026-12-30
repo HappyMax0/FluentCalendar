@@ -1,4 +1,5 @@
 using CalendarWinUI3.Models;
+using CalendarWinUI3.Models.Accounts;
 using CalendarWinUI3.Models.Utils;
 using CalendarWinUI3.ViewModels;
 using Microsoft.UI.Xaml;
@@ -35,8 +36,46 @@ namespace CalendarWinUI3.Views
             this.InitializeComponent();
             
             monthGridView.SelectionChanged += MonthGridView_SelectionChanged;
-         
+
             this.SizeChanged += MonthPage_SizeChanged;
+
+            // 节假日数据加载完成 / 地区切换 / 账户日程同步完成后刷新当前月份
+            this.Loaded += (s, e) =>
+            {
+                HolidayProvider.Changed += OnDataChanged;
+                CalendarSyncService.Changed += OnDataChanged;
+            };
+            this.Unloaded += (s, e) =>
+            {
+                HolidayProvider.Changed -= OnDataChanged;
+                CalendarSyncService.Changed -= OnDataChanged;
+            };
+        }
+
+        private void OnDataChanged()
+        {
+            // 事件可能来自后台线程
+            DispatcherQueue.TryEnqueue(Reload);
+        }
+
+        private void Reload()
+        {
+            if (viewModel == null) return;
+
+            var time = viewModel.SelectedDay;
+
+            // 确保本月(含前后补位日期)涉及的年份的节假日已加载，加载完成后会再次触发刷新
+            _ = HolidayProvider.GetHolidayData(time.Year);
+            if (time.Month == 1) _ = HolidayProvider.GetHolidayData(time.Year - 1);
+            if (time.Month == 12) _ = HolidayProvider.GetHolidayData(time.Year + 1);
+
+            weekGridView.ItemsSource = Helper.GetChineseDays(time, dayOfWeek, isShowWeekNo);
+
+            var dayList = Helper.GetDayList(time, dayOfWeek, isShowWeekNo);
+            monthGridView.ItemsSource = dayList;
+
+            var selectedDay = dayList.FirstOrDefault(it => it.YearNo == time.Year && it.MonthNo == time.Month && it.DayNo == time.Day);
+            monthGridView.SelectedItem = selectedDay;
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -46,8 +85,6 @@ namespace CalendarWinUI3.Views
             if (e.Parameter is MainViewModel mainViewModel)
             {
                 viewModel = mainViewModel;
-
-                var time = viewModel.SelectedDay;
 
                 ApplicationDataContainer localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
 
@@ -61,21 +98,17 @@ namespace CalendarWinUI3.Views
 
                 isShowWeekNo = localSettings.Values["ShowWeekNo"] is bool;
 
-                weekGridView.ItemsSource = Helper.GetChineseDays(time, dayOfWeek, isShowWeekNo);
-
-                var dayList = Helper.GetDayList(time, dayOfWeek, isShowWeekNo);
-                monthGridView.ItemsSource = dayList;
-
-                var selectedDay = dayList.FirstOrDefault(it => it.YearNo == time.Year && it.MonthNo == time.Month && it.DayNo == time.Day);
-                monthGridView.SelectedItem = selectedDay;
+                Reload();
             }
         }
 
-        private async void MonthGridView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void MonthGridView_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (sender is GridView gridView)
             {
                 var selectedDay = gridView.SelectedValue as Day;
+                if (selectedDay == null) return;
+
                 var chineseDay = Helper.GetChineseDay(new DateTime(selectedDay.YearNo, selectedDay.MonthNo, selectedDay.DayNo), DateTime.Today, dayOfWeek, isShowWeekNo);
                 ChineseAlmanacControl.DataContext = chineseDay;
 

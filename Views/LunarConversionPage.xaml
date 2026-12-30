@@ -15,7 +15,23 @@
             <RowDefinition Height="auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <DatePicker x:Uid="Conversion_Gregorian" Grid.Row="0" x:Name="GregorianPicker" Margin="24" DateChanged="GregorianPicker_DateChanged" />
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="24" Spacing="12" VerticalAlignment="Bottom">
+            <DatePicker x:Uid="Conversion_Gregorian" x:Name="GregorianPicker" DateChanged="GregorianPicker_DateChanged" />
+            <Border x:Name="gregorianRocYearBadge"
+                    Visibility="Collapsed"
+                    VerticalAlignment="Bottom"
+                    Height="32"
+                    Padding="12,0"
+                    CornerRadius="{StaticResource ControlCornerRadius}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <TextBlock x:Name="gregorianRocYearText"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource BodyTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </Border>
+        </StackPanel>
         <DatePicker x:Uid="Conversion_Lunar" Grid.Row="1" x:Name="LunarPicker" Margin="24" DateChanged="LunarPicker_DateChanged" />
     </Grid>
 </Page>
