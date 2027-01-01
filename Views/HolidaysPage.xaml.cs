@@ -2,29 +2,13 @@ using CalendarWinUI3.Models;
 using CalendarWinUI3.Models.Utils;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using tyme.solar;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace CalendarWinUI3.Views
 {
-    /// <summary>
-    /// An empty page that can be used on its own or navigated to within a Frame.
-    /// </summary>
     public sealed partial class HolidaysPage : Page
     {
         public HolidaysPage()
@@ -74,16 +58,44 @@ namespace CalendarWinUI3.Views
             }
         }
 
+        private void prevYearBtn_Click(object sender, RoutedEventArgs e)
+        {
+            int targetYear = Math.Max(datePicker.MinYear.Year, GetSelectedYear() - 1);
+            datePicker.Date = new DateTimeOffset(targetYear, 1, 1, 0, 0, 0, DateTimeOffset.Now.Offset);
+        }
+
+        private void nextYearBtn_Click(object sender, RoutedEventArgs e)
+        {
+            int targetYear = Math.Min(datePicker.MaxYear.Year, GetSelectedYear() + 1);
+            datePicker.Date = new DateTimeOffset(targetYear, 1, 1, 0, 0, 0, DateTimeOffset.Now.Offset);
+        }
+
         private void regionComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (regionComboBox.SelectedItem is ComboBoxItem item)
             {
-                // 切换后 HolidayProvider 会清空数据并触发 Changed，列表随之刷新
                 HolidayProvider.SetRegion(HolidayRegionExtensions.FromCode(item.Tag.ToString()));
                 int year = GetSelectedYear();
                 Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, datePicker.Date);
                 _ = HolidayProvider.GetHolidayData(year);
+                getHolidayDatas(year);
                 getSolarTerm(year);
+            }
+        }
+
+        private void HolidayDateChip_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is DateTime date && App.M_Window is MainWindow mainWindow)
+            {
+                mainWindow.NavigateToCalendar(date);
+            }
+        }
+
+        private void solarTermsLV_ItemClick(object sender, ItemClickEventArgs e)
+        {
+            if (e.ClickedItem is SolarTermDay term && App.M_Window is MainWindow mainWindow)
+            {
+                mainWindow.NavigateToCalendar(term.Date);
             }
         }
 
@@ -94,57 +106,75 @@ namespace CalendarWinUI3.Views
 
         private void getHolidayDatas(int year)
         {
-            List<Holiday> holidays = new List<Holiday>();
-           
-            var holidayData = HolidayProvider.HolidayDatas.FirstOrDefault(x => x.Year == year);
-            if (holidayData != null)
+            var holidays = new List<Holiday>();
+            DateTime today = DateTime.Today;
+
+            var holidayData = HolidayProvider.GetLoadedOrFallback(year);
+            if (holidayData != null && holidayData.Days != null)
             {
                 foreach (var item in holidayData.Days)
                 {
                     var holiday = holidays.FirstOrDefault(x => x.Name == item.Name);
                     if (holiday == null)
                     {
-                        holiday = new Holiday();
-                        holiday.Name = item.Name;
+                        holiday = new Holiday { Name = item.Name };
                         holidays.Add(holiday);
                     }
 
+                    var dateItem = new HolidayDateItem
+                    {
+                        Date = item.Date,
+                        DisplayText = Helper.AppendRocYear(item.Date.ToString("yyyy/MM/dd"), item.Date.Year),
+                    };
+
                     if (item.IsOffDay)
-                    {
-                        //放假
-                        holiday.Holidays.Add(Helper.AppendRocYear(item.Date.ToString("yyyy/MM/dd"), item.Date.Year));
-                    }
+                        holiday.Holidays.Add(dateItem);
                     else
+                        holiday.Workdays.Add(dateItem);
+                }
+
+                string offHeaderFmt = Loc.Get("Holiday_OffDaysCount", "放假（{0}天）");
+                string workHeaderFmt = Loc.Get("Holiday_WorkDaysCount", "补班（{0}天）");
+                string countdownFuture = Loc.Get("Holiday_Countdown_Future", "还有 {0} 天");
+                string countdownToday = Loc.Get("Holiday_Countdown_Today", "就是今天");
+                string countdownPast = Loc.Get("Holiday_Countdown_Past", "已过 {0} 天");
+
+                foreach (var h in holidays)
+                {
+                    h.Holidays.Sort((a, b) => a.Date.CompareTo(b.Date));
+                    h.Workdays.Sort((a, b) => a.Date.CompareTo(b.Date));
+                    h.OffDaysHeader = string.Format(offHeaderFmt, h.HolidayCount);
+                    h.WorkDaysHeader = string.Format(workHeaderFmt, h.WorkdayCount);
+                    h.FirstOffDay = h.Holidays.FirstOrDefault()?.Date;
+
+                    if (h.FirstOffDay is DateTime target)
                     {
-                        //上班
-                        holiday.Workdays.Add(Helper.AppendRocYear(item.Date.ToString("yyyy/MM/dd"), item.Date.Year));
+                        int diff = (int)(target.Date - today).TotalDays;
+                        h.IsUpcoming = diff >= 0;
+                        h.CountdownText = diff == 0
+                            ? countdownToday
+                            : diff > 0
+                                ? string.Format(countdownFuture, diff)
+                                : string.Format(countdownPast, -diff);
                     }
                 }
             }
 
-            holidayTreeView.ItemsSource = holidays;
+            holidayItemsControl.ItemsSource = holidays;
+
+            bool isLoading = HolidayProvider.IsLoading(year);
+            loadingCard.Visibility = isLoading && holidays.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            emptyCard.Visibility = !isLoading && holidays.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (emptyCard.Visibility == Visibility.Visible)
+            {
+                string yearText = Helper.AppendRocYear(year.ToString(), year);
+                emptyText.Text = string.Format(Loc.Get("Holiday_Empty", "暂无 {0} 年节假日数据"), yearText);
+            }
         }
 
         private void getSolarTerm(int year)
         {
-            ObservableCollection<Models.SolarTermDay> solarTermDays = new ObservableCollection<Models.SolarTermDay>();
-
-            for (int i = 0; i < 24; i++)
-            {
-                Models.SolarTermDay termDay = new Models.SolarTermDay();
-                SolarTerm term = SolarTerm.FromIndex(year, i);
-                SolarDay d = term.GetSolarDay();
-                termDay.Name = term.GetName();
-                termDay.Date = new DateTime(d.Year, d.Month, d.Day);
-                solarTermDays.Add(termDay);
-            }
-
-            solarTermsLV.ItemsSource = solarTermDays;
-        }
-
-        public Visibility SetHeaderVisbility(List<String> list)
-        {
-            return list.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            solarTermsLV.ItemsSource = Helper.GetSolarTermsForYear(year);
         }
     }
 }

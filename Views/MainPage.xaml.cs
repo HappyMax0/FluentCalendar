@@ -32,16 +32,22 @@ namespace CalendarWinUI3.Views
             ViewModel.PropertyChanged += ViewModel_PropertyChanged;
 
             ApplicationDataContainer localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
-            if(localSettings.Values["ShowClockSeconds"] is bool showClockSeconds)
+            if (localSettings.Values["ShowClockSeconds"] is bool savedShowSeconds)
             {
-                _timer = new DispatcherTimer();
-                _timer.Interval = showClockSeconds ? TimeSpan.FromSeconds(1) : TimeSpan.FromMinutes(1);
-                _timer.Tick += _timer_Tick;
-                _timer.Start();
-
-                currentTimeTb.Text = showClockSeconds ? DateTime.Now.ToString("HH:mm:ss") :
-               DateTime.Now.ToString("HH:mm");
+                this.showClockSeconds = savedShowSeconds;
             }
+            else
+            {
+                this.showClockSeconds = true;
+            }
+
+            _timer = new DispatcherTimer
+            {
+                Interval = this.showClockSeconds ? TimeSpan.FromSeconds(1) : TimeSpan.FromMinutes(1)
+            };
+            _timer.Tick += _timer_Tick;
+            _timer.Start();
+            UpdateClockText();
 
             if (localSettings.Values["StartDay"] is string startDay)
             {
@@ -50,6 +56,26 @@ namespace CalendarWinUI3.Views
             else
             {
                 calendarDatePicker.FirstDayOfWeek = Windows.Globalization.DayOfWeek.Sunday; // default value
+            }
+        }
+
+        private void UpdateClockText()
+        {
+            currentTimeTb.Text = showClockSeconds
+                ? DateTime.Now.ToString("HH:mm:ss")
+                : DateTime.Now.ToString("HH:mm");
+        }
+
+        protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+        {
+            base.OnNavigatedTo(e);
+
+            if (e.Parameter is DateTime targetDate)
+            {
+                ViewModel.IsUpdatingDateFromCode = true;
+                ViewModel.SelectedDay = new DateTimeOffset(targetDate.Year, targetDate.Month, targetDate.Day, 0, 0, 0, DateTimeOffset.Now.Offset);
+                ViewModel.IsUpdatingDateFromCode = false;
+                _ = HolidayProvider.GetHolidayData(targetDate.Year);
             }
         }
 
@@ -74,8 +100,7 @@ namespace CalendarWinUI3.Views
 
         private void _timer_Tick(object sender, object e)
         {
-            currentTimeTb.Text = showClockSeconds? DateTime.Now.ToString("HH:mm:ss") :
-                DateTime.Now.ToString("HH:mm");
+            UpdateClockText();
         }
 
         private void MainPage_Loaded(object sender, RoutedEventArgs e)
@@ -148,8 +173,7 @@ namespace CalendarWinUI3.Views
                             //当前为12月，年份+1
                             ViewModel.SelectedDay = new DateTime(time.Year + 1, 1, 1);
 
-                            await HolidayProvider.GetHolidayData(time.Year);
-
+                            await HolidayProvider.GetHolidayData(time.Year + 1);
                         }
                         else
                         {

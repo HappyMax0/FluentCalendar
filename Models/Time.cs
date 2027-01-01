@@ -1,10 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CalendarWinUI3.Models
 {
@@ -33,22 +29,28 @@ namespace CalendarWinUI3.Models
         private string _Summary;
 
         public string Description
-        { 
+        {
             get => _Description;
             set
             {
                 _Description = value;
                 OnPropertyChanged();
-            } 
+            }
         }
         private string _Description;
 
         /// <summary>
-        /// 事件来源，例如 "Microsoft"、"Google"，节假日为空
+        /// 事件来源，例如 "Microsoft"、"Google"、"ICS"，节假日为空
         /// </summary>
         public string Source { get; set; }
 
+        public string CalendarName { get; set; }
+
         public string Location { get; set; }
+
+        public bool HasLocation => !string.IsNullOrWhiteSpace(Location);
+
+        public string TimeLineText { get; set; }
 
         public bool IsAllDay { get; set; }
 

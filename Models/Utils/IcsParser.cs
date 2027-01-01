@@ -6,18 +6,21 @@ using System.Text;
 namespace CalendarWinUI3.Models.Utils
 {
     /// <summary>
-    /// 一个只解析 VEVENT 基本字段的轻量 iCalendar 解析器（用于香港、澳门政府发布的公众假期 .ics）。
+    /// 轻量 RFC 5545 iCalendar (.ics) VEVENT 解析器，同时用于香港/澳门公众假期与用户自定义 ICS 日历订阅。
     /// </summary>
     internal static class IcsParser
     {
         internal sealed class IcsEvent
         {
+            public string Uid { get; set; } = string.Empty;
             public string Summary { get; set; } = string.Empty;
+            public string Description { get; set; } = string.Empty;
+            public string Location { get; set; } = string.Empty;
 
-            /// <summary>起始日期（含）</summary>
+            /// <summary>起始时间（本地时间）</summary>
             public DateTime Start { get; set; }
 
-            /// <summary>结束日期（不含）</summary>
+            /// <summary>结束时间（全天事件为不含结束日 0 点；定时事件为结束时刻）</summary>
             public DateTime EndExclusive { get; set; }
 
             /// <summary>DTSTART 是否为纯日期（全天事件）</summary>
@@ -59,17 +62,29 @@ namespace CalendarWinUI3.Models.Utils
                 {
                     if (current != null && current.Start != default)
                     {
-                        if (end.HasValue && end.Value.Date > current.Start.Date)
+                        if (end.HasValue && end.Value > current.Start)
                         {
-                            // 带时间的 DTEND 若不在 0 点，则当天也算在内
-                            current.EndExclusive = endHasTime && end.Value.TimeOfDay != TimeSpan.Zero
-                                ? end.Value.Date.AddDays(1)
-                                : end.Value.Date;
+                            if (current.IsAllDay)
+                            {
+                                // 带时间的 DTEND 若不在 0 点，则当天也算在内
+                                current.EndExclusive = endHasTime && end.Value.TimeOfDay != TimeSpan.Zero
+                                    ? end.Value.Date.AddDays(1)
+                                    : end.Value.Date;
+                            }
+                            else
+                            {
+                                current.EndExclusive = end.Value;
+                            }
                         }
                         else
                         {
-                            current.EndExclusive = current.Start.Date.AddDays(1);
+                            current.EndExclusive = current.IsAllDay
+                                ? current.Start.Date.AddDays(1)
+                                : current.Start.AddHours(1);
                         }
+
+                        if (string.IsNullOrEmpty(current.Uid))
+                            current.Uid = $"{current.Summary}_{current.Start:yyyyMMddHHmmss}";
 
                         result.Add(current);
                     }
@@ -95,11 +110,20 @@ namespace CalendarWinUI3.Models.Utils
 
                 switch (name.ToUpperInvariant())
                 {
+                    case "UID":
+                        current.Uid = value.Trim();
+                        break;
                     case "SUMMARY":
                         current.Summary = Unescape(value);
                         break;
+                    case "DESCRIPTION":
+                        current.Description = Unescape(value);
+                        break;
+                    case "LOCATION":
+                        current.Location = Unescape(value);
+                        break;
                     case "STATUS":
-                        current.IsCancelled = value.Equals("CANCELLED", StringComparison.OrdinalIgnoreCase);
+                        current.IsCancelled = value.Trim().Equals("CANCELLED", StringComparison.OrdinalIgnoreCase);
                         break;
                     case "DTSTART":
                         if (TryParseDate(value, paramText, out var start, out var startHasTime))
@@ -140,13 +164,19 @@ namespace CalendarWinUI3.Models.Utils
                     return false;
                 }
 
-                hasTime = value.Length > 8 && value[8] == 'T';
-                if (hasTime && DateTime.TryParseExact(value.TrimEnd('Z'), "yyyyMMdd'T'HHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var full))
+                hasTime = value.Length >= 15 && value[8] == 'T';
+                if (hasTime)
                 {
-                    // 带 Z 的是 UTC，转换为本地时间；否则按本地时间处理
-                    date = value.EndsWith("Z", StringComparison.OrdinalIgnoreCase)
-                        ? DateTime.SpecifyKind(full, DateTimeKind.Utc).ToLocalTime()
-                        : full;
+                    bool isUtc = value.EndsWith("Z", StringComparison.OrdinalIgnoreCase);
+                    string clean = value.TrimEnd('Z', 'z');
+                    if (clean.Length > 15) clean = clean.Substring(0, 15);
+                    if (DateTime.TryParseExact(clean, "yyyyMMdd'T'HHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var full))
+                    {
+                        // 带 Z 的是 UTC，转换为本地时间；否则按本地时间处理
+                        date = isUtc
+                            ? DateTime.SpecifyKind(full, DateTimeKind.Utc).ToLocalTime()
+                            : full;
+                    }
                 }
 
                 return true;

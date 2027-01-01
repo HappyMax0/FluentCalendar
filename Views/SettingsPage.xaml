@@ -131,6 +131,17 @@
                         </toolkit:SettingsCard>
                     </toolkit:SettingsExpander.Items>
                 </toolkit:SettingsExpander>
+                <toolkit:SettingsExpander x:Uid="SettingsCard_IcsSubscriptions" x:Name="icsExpander">
+                    <toolkit:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE71B;" />
+                    </toolkit:SettingsExpander.HeaderIcon>
+                    <Button x:Uid="SettingsCard_Ics_AddBtn" x:Name="addIcsBtn" Click="addIcsBtn_Click" />
+                    <toolkit:SettingsExpander.Items>
+                        <toolkit:SettingsCard HorizontalContentAlignment="Stretch" ContentAlignment="Vertical">
+                            <StackPanel x:Name="icsSubscriptionsPanel" Spacing="8" />
+                        </toolkit:SettingsCard>
+                    </toolkit:SettingsExpander.Items>
+                </toolkit:SettingsExpander>
                 <toolkit:SettingsCard x:Uid="SettingsCard_Sync" x:Name="syncCard">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE895;" />
@@ -141,7 +152,7 @@
                     </StackPanel>
                 </toolkit:SettingsCard>
                 <TextBlock x:Uid="SettingsCard_Data" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
-                <toolkit:SettingsCard x:Uid="SettingsCard_Data_Reset">
+                <toolkit:SettingsCard x:Uid="SettingsCard_Data_Reset" x:Name="resetHolidayCard">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE75C;" />
                     </toolkit:SettingsCard.HeaderIcon>
@@ -181,6 +192,9 @@
                                 <HyperlinkButton Content="tyme4net" NavigateUri="https://6tail.cn/tyme.html" />
                                 <HyperlinkButton Content="ical.net" NavigateUri="https://github.com/ical-org/ical.net" />
                                 <HyperlinkButton Content="NateScarlet/holiday-cn" NavigateUri="https://github.com/NateScarlet/holiday-cn" />
+                                <HyperlinkButton Content="ruyut/TaiwanCalendar" NavigateUri="https://github.com/ruyut/TaiwanCalendar" />
+                                <HyperlinkButton Content="HK Gov 1823 iCal" NavigateUri="https://www.1823.gov.hk/common/ical/tc.ics" />
+                                <HyperlinkButton Content="Macao Gov iCal" NavigateUri="https://www.gov.mo/zh-hant/public-holidays/ical/" />
                             </StackPanel>
                         </toolkit:SettingsCard>
                       

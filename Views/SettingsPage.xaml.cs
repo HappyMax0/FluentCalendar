@@ -38,6 +38,7 @@ namespace CalendarWinUI3.Views
         {
             this.InitializeComponent();
             Loaded += OnSettingsPageLoaded;
+            ActualThemeChanged += (s, e) => RefreshIcsSubscriptionsUI();
 
             ApplicationDataContainer localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
             if (localSettings.Values["ShowClockSeconds"] is bool showClockSeconds)
@@ -79,6 +80,7 @@ namespace CalendarWinUI3.Views
             {
                 AccountManager.AccountsChanged -= OnAccountStateChanged;
                 CalendarSyncService.StatusChanged -= OnAccountStateChanged;
+                IcsSubscriptionManager.Changed -= OnIcsChanged;
             };
         }
 
@@ -108,7 +110,9 @@ namespace CalendarWinUI3.Views
         {
             AccountManager.AccountsChanged += OnAccountStateChanged;
             CalendarSyncService.StatusChanged += OnAccountStateChanged;
+            IcsSubscriptionManager.Changed += OnIcsChanged;
             UpdateAccountUI();
+            RefreshIcsSubscriptionsUI();
 
             var currentTheme = ThemeHelper.RootTheme;
             switch (currentTheme)
@@ -199,8 +203,17 @@ namespace CalendarWinUI3.Views
 
         private async void ResetHolidayDataBtn_Click(object sender, RoutedEventArgs e)
         {
-            HolidayProvider.RemoveAllHolidayDataFiles();
-            await HolidayProvider.ReloadAsync(DateTime.Today.Year);
+            ResetHolidayDataBtn.IsEnabled = false;
+            try
+            {
+                HolidayProvider.RemoveAllHolidayDataFiles();
+                await HolidayProvider.ReloadAsync(DateTime.Today.Year);
+                resetHolidayCard.Description = Loc.Get("Settings_CacheRefreshed", "节假日缓存已刷新");
+            }
+            finally
+            {
+                ResetHolidayDataBtn.IsEnabled = true;
+            }
         }
 
         private void holidayRegionComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -225,13 +238,13 @@ namespace CalendarWinUI3.Views
             UpdateProviderUI(AccountProviderType.Microsoft, microsoftExpander, microsoftConnectBtn);
             UpdateProviderUI(AccountProviderType.Google, googleExpander, googleConnectBtn);
 
-            bool anyConnected = AccountManager.ConnectedProviders().Any();
+            bool anySource = CalendarSyncService.HasAnySyncSource();
             bool syncing = CalendarSyncService.IsSyncing;
 
             syncRing.IsActive = syncing;
-            syncBtn.IsEnabled = anyConnected && !syncing;
+            syncBtn.IsEnabled = anySource && !syncing;
 
-            if (!anyConnected)
+            if (!anySource)
             {
                 syncCard.Description = Loc.Get("Sync_NoAccounts", "No account connected");
             }
@@ -251,7 +264,8 @@ namespace CalendarWinUI3.Views
                 {
                     var localTime = last.ToLocalTime();
                     string formatted = Helper.AppendRocYear(localTime.ToString("g"), localTime.Year);
-                    syncCard.Description = string.Format(Loc.Get("Sync_LastSynced", "Last synced: {0}"), formatted);
+                    int count = CalendarSyncService.TotalEventCount;
+                    syncCard.Description = string.Format(Loc.Get("Sync_LastSyncedCount", "上次同步：{0}（共 {1} 条日程）"), formatted, count);
                 }
                 else
                 {
@@ -317,6 +331,142 @@ namespace CalendarWinUI3.Views
         private async void syncBtn_Click(object sender, RoutedEventArgs e)
         {
             await CalendarSyncService.SyncAsync();
+        }
+
+        private void OnIcsChanged()
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                RefreshIcsSubscriptionsUI();
+                UpdateAccountUI();
+            });
+        }
+
+        private void RefreshIcsSubscriptionsUI()
+        {
+            if (icsSubscriptionsPanel == null || icsExpander == null) return;
+
+            var subs = IcsSubscriptionManager.GetAll();
+            icsSubscriptionsPanel.Children.Clear();
+
+            if (subs.Count == 0)
+            {
+                icsExpander.Description = Loc.Get("Ics_Empty", "尚未添加 ICS 订阅");
+                icsSubscriptionsPanel.Children.Add(new TextBlock
+                {
+                    Text = Loc.Get("Ics_Empty", "尚未添加 ICS 订阅"),
+                    Foreground = ThemeHelper.GetThemeBrush("TextFillColorSecondaryBrush", Windows.UI.Color.FromArgb(158, 0, 0, 0), Windows.UI.Color.FromArgb(197, 255, 255, 255)),
+                });
+                return;
+            }
+
+            int enabledCount = subs.Count(s => s.IsEnabled);
+            icsExpander.Description = string.Format(Loc.Get("Ics_CountSummary", "已启用 {0} / 共 {1} 个订阅"), enabledCount, subs.Count);
+
+            foreach (var sub in subs)
+            {
+                var row = new Grid { ColumnSpacing = 12 };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                info.Children.Add(new TextBlock
+                {
+                    Text = sub.Name,
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                });
+                info.Children.Add(new TextBlock
+                {
+                    Text = sub.Url,
+                    FontSize = 12,
+                    Foreground = ThemeHelper.GetThemeBrush("TextFillColorSecondaryBrush", Windows.UI.Color.FromArgb(158, 0, 0, 0), Windows.UI.Color.FromArgb(197, 255, 255, 255)),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                });
+                Grid.SetColumn(info, 0);
+                row.Children.Add(info);
+
+                var toggle = new ToggleSwitch
+                {
+                    IsOn = sub.IsEnabled,
+                    MinWidth = 0,
+                    OnContent = "",
+                    OffContent = "",
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                string subId = sub.Id;
+                toggle.Toggled += (s, args) =>
+                {
+                    IcsSubscriptionManager.SetEnabled(subId, toggle.IsOn);
+                    _ = CalendarSyncService.SyncAsync();
+                };
+                Grid.SetColumn(toggle, 1);
+                row.Children.Add(toggle);
+
+                var deleteBtn = new Button
+                {
+                    Content = new FontIcon { Glyph = "\uE74D", FontSize = 14 },
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Padding = new Thickness(8),
+                };
+                deleteBtn.Click += (s, args) =>
+                {
+                    IcsSubscriptionManager.Remove(subId);
+                    _ = CalendarSyncService.SyncAsync();
+                };
+                Grid.SetColumn(deleteBtn, 2);
+                row.Children.Add(deleteBtn);
+
+                icsSubscriptionsPanel.Children.Add(row);
+            }
+        }
+
+        private async void addIcsBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var nameBox = new TextBox
+            {
+                Header = Loc.Get("Ics_Dialog_NameHeader", "日历名称"),
+                PlaceholderText = Loc.Get("Ics_Dialog_NameHint", "例如：工作日历"),
+            };
+            var urlBox = new TextBox
+            {
+                Header = Loc.Get("Ics_Dialog_UrlHeader", "ICS 订阅地址"),
+                PlaceholderText = "https://example.com/calendar.ics",
+            };
+
+            var panel = new StackPanel { Spacing = 12 };
+            panel.Children.Add(nameBox);
+            panel.Children.Add(urlBox);
+
+            var dialog = new ContentDialog
+            {
+                Title = Loc.Get("Ics_Dialog_Title", "添加 ICS 日历订阅"),
+                Content = panel,
+                PrimaryButtonText = Loc.Get("Dialog_Add", "添加"),
+                CloseButtonText = Loc.Get("Dialog_Cancel", "取消"),
+                DefaultButton = ContentDialogButton.Primary,
+                XamlRoot = this.XamlRoot,
+            };
+
+            var result = await dialog.ShowAsync();
+            if (result == ContentDialogResult.Primary)
+            {
+                string url = urlBox.Text?.Trim() ?? string.Empty;
+                if (Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+                    (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+                {
+                    IcsSubscriptionManager.Add(nameBox.Text, url);
+                    icsExpander.IsExpanded = true;
+                    _ = CalendarSyncService.SyncAsync();
+                }
+                else
+                {
+                    await ShowMessageAsync(
+                        Loc.Get("Ics_Dialog_Title", "添加 ICS 日历订阅"),
+                        Loc.Get("Ics_InvalidUrl", "请输入有效的 http:// 或 https:// 订阅地址。"));
+                }
+            }
         }
 
         private void microsoftClientIdBox_TextChanged(object sender, TextChangedEventArgs e) =>

@@ -38,6 +38,7 @@ namespace CalendarWinUI3.Views
             monthGridView.SelectionChanged += MonthGridView_SelectionChanged;
 
             this.SizeChanged += MonthPage_SizeChanged;
+            this.ActualThemeChanged += (s, e) => Reload();
 
             // 节假日数据加载完成 / 地区切换 / 账户日程同步完成后刷新当前月份
             this.Loaded += (s, e) =>
@@ -88,6 +89,7 @@ namespace CalendarWinUI3.Views
 
                 ApplicationDataContainer localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
 
+                dayOfWeek = DayOfWeek.Sunday;
                 if (localSettings.Values["StartDay"] is string startDay)
                 {
                     if (startDay == "Monday")
@@ -96,7 +98,7 @@ namespace CalendarWinUI3.Views
                     }
                 }
 
-                isShowWeekNo = localSettings.Values["ShowWeekNo"] is bool;
+                isShowWeekNo = localSettings.Values["ShowWeekNo"] is bool showWeekNo && showWeekNo;
 
                 Reload();
             }
@@ -160,10 +162,11 @@ namespace CalendarWinUI3.Views
                     rootGrid.RowDefinitions[3].Height = new GridLength(1, GridUnitType.Star);
                 }
 
+                Grid.SetColumnSpan(CalendarCard, 3);
                 Grid.SetRow(ChineseAlmanacControl, 3);
                 Grid.SetColumn(ChineseAlmanacControl, 0);
                 Grid.SetRowSpan(ChineseAlmanacControl, 1);
-                Grid.SetColumnSpan(ChineseAlmanacControl, 1);
+                Grid.SetColumnSpan(ChineseAlmanacControl, 3);
                 // show horizontal splitter, hide vertical splitter
                 if (HorizontalSplitter != null)
                 {
@@ -197,6 +200,7 @@ namespace CalendarWinUI3.Views
                     rootGrid.RowDefinitions[3].Height = new GridLength(1, GridUnitType.Star);
                 }
 
+                Grid.SetColumnSpan(CalendarCard, 1);
                 Grid.SetRow(ChineseAlmanacControl, 0);
                 Grid.SetColumn(ChineseAlmanacControl, 2);
                 Grid.SetRowSpan(ChineseAlmanacControl, 4);

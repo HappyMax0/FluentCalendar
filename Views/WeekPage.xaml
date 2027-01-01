@@ -14,6 +14,7 @@
     <Page.Resources>
         <converter:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <converter:BoolToAccentColorConverter x:Key="BoolToAccentColorConverter"/>
+        <converter:BoolToForegroundConverter x:Key="BoolToForegroundConverter"/>
         <converter:TimeConverter x:Key="TimeConverter"/>
         <converter:WeekNoToStringConverter x:Key="WeekNoToStringConverter"/>
         <DataTemplate x:Key="WeekTemplate" x:DataType="models:ChineseDay">
@@ -33,7 +34,7 @@
                     <Border Grid.Row="2" Width="30" Height="30"
                             BorderBrush="{x:Bind IsToday, Converter={StaticResource BoolToAccentColorConverter}}" 
          BorderThickness="5" Background="{x:Bind IsToday, Converter={StaticResource BoolToAccentColorConverter}}" CornerRadius="20">
-                        <TextBlock Text="{x:Bind DayNo}" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{x:Bind DayNo}" Foreground="{x:Bind IsToday, Converter={StaticResource BoolToForegroundConverter}}" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                     </Border>
 
                     <usercontrols:ChineseAlmanac Grid.Row="4"/>

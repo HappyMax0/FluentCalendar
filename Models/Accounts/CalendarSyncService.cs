@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace CalendarWinUI3.Models.Accounts
 {
     /// <summary>
-    /// 把已连接账户(Microsoft / Google)的日历同步到本地，并按日期提供查询。
+    /// 把已连接账户(Microsoft / Google)与外部 ICS 订阅日历同步到本地，并按日期提供查询。
     /// 同步范围：去年 1 月 1 日 ~ 明年 12 月 31 日。数据缓存在 LocalFolder，离线时仍可查看。
     /// </summary>
     public static class CalendarSyncService
@@ -42,10 +42,15 @@ namespace CalendarWinUI3.Models.Accounts
 
         public static DateTime? LastSyncUtc { get; private set; }
 
-        /// <summary>每个账户最近一次同步的错误信息，成功则无记录</summary>
+        public static int TotalEventCount => _eventsByProvider.Values.Sum(x => x.Count);
+
+        /// <summary>每个账户/订阅源最近一次同步的错误信息，成功则无记录</summary>
         public static ConcurrentDictionary<AccountProviderType, string> LastErrors { get; } = new();
 
         private static string CachePath => Path.Combine(AppPaths.DataDirectory, "synced-events.json");
+
+        public static bool HasAnySyncSource() =>
+            AccountManager.ConnectedProviders().Any() || IcsSubscriptionManager.HasEnabledSubscriptions();
 
         /// <summary>应用启动时调用：读取缓存、立刻后台同步，并开启定时同步。</summary>
         public static void Start()
@@ -64,11 +69,41 @@ namespace CalendarWinUI3.Models.Accounts
             return Array.Empty<SyncedEvent>();
         }
 
-        /// <summary>同步所有已连接账户。重复调用时，进行中的同步会被复用。</summary>
+        /// <summary>按标题、地点或日历名搜索已同步日程，优先返回距离今天最近的日程。</summary>
+        public static List<SyncedEvent> SearchEvents(string query, int maxResults = 10)
+        {
+            if (string.IsNullOrWhiteSpace(query)) return new List<SyncedEvent>();
+
+            string q = query.Trim();
+            DateTime today = DateTime.Today;
+            var snapshot = _eventsByProvider;
+
+            return snapshot.Values
+                .SelectMany(list => list)
+                .Where(ev =>
+                    (!string.IsNullOrEmpty(ev.Title) && ev.Title.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(ev.Location) && ev.Location.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(ev.CalendarName) && ev.CalendarName.Contains(q, StringComparison.OrdinalIgnoreCase)))
+                .OrderBy(ev => ev.Start.Date < today ? 1 : 0)
+                .ThenBy(ev => Math.Abs((ev.Start.Date - today).TotalDays))
+                .Take(maxResults)
+                .ToList();
+        }
+
+        /// <summary>同步所有已连接账户及启用的 ICS 订阅。重复调用时，进行中的同步会被复用。</summary>
         public static async Task SyncAsync()
         {
             var providers = AccountManager.ConnectedProviders().ToList();
-            if (providers.Count == 0) return;
+            var enabledSubs = IcsSubscriptionManager.GetAll()
+                .Where(s => s.IsEnabled && !string.IsNullOrWhiteSpace(s.Url))
+                .ToList();
+
+            if (providers.Count == 0 && enabledSubs.Count == 0)
+            {
+                if (_eventsByProvider.ContainsKey(AccountProviderType.Ics))
+                    RemoveProvider(AccountProviderType.Ics);
+                return;
+            }
 
             if (!await SyncLock.WaitAsync(0)) return;
 
@@ -82,6 +117,7 @@ namespace CalendarWinUI3.Models.Accounts
 
                 bool anySuccess = false;
 
+                // 1. Microsoft / Google 账户同步
                 foreach (var provider in providers)
                 {
                     try
@@ -97,9 +133,73 @@ namespace CalendarWinUI3.Models.Accounts
                     }
                     catch (Exception ex)
                     {
-                        // 失败时保留上次同步的数据，仅记录错误
                         LastErrors[provider] = ex is OperationCanceledException ? "Timeout" : ex.Message;
                     }
+                }
+
+                // 2. ICS 日历订阅同步
+                if (enabledSubs.Count > 0)
+                {
+                    var icsEvents = new List<SyncedEvent>();
+                    string? firstIcsError = null;
+                    bool icsAnyOk = false;
+
+                    foreach (var sub in enabledSubs)
+                    {
+                        try
+                        {
+                            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                            string? text = await HolidaySources.DownloadTextAsync(sub.Url, cts.Token);
+                            if (string.IsNullOrWhiteSpace(text))
+                            {
+                                firstIcsError ??= $"{sub.Name}: Download failed";
+                                continue;
+                            }
+
+                            var parsed = IcsParser.Parse(text);
+                            foreach (var ev in parsed)
+                            {
+                                if (ev.IsCancelled) continue;
+                                if (ev.EndExclusive < from || ev.Start >= to) continue;
+
+                                icsEvents.Add(new SyncedEvent
+                                {
+                                    Id = $"ics_{sub.Id}_{ev.Uid}",
+                                    Provider = AccountProviderType.Ics,
+                                    CalendarName = sub.Name,
+                                    Title = ev.Summary,
+                                    Location = ev.Location,
+                                    IsAllDay = ev.IsAllDay,
+                                    Start = ev.Start,
+                                    End = ev.EndExclusive,
+                                });
+                            }
+
+                            icsAnyOk = true;
+                        }
+                        catch (Exception ex)
+                        {
+                            firstIcsError ??= $"{sub.Name}: {ex.Message}";
+                        }
+                    }
+
+                    if (icsAnyOk || enabledSubs.Count == 0)
+                    {
+                        var copy = new Dictionary<AccountProviderType, List<SyncedEvent>>(_eventsByProvider) { [AccountProviderType.Ics] = icsEvents };
+                        _eventsByProvider = copy;
+                        anySuccess = true;
+                    }
+
+                    if (firstIcsError != null) LastErrors[AccountProviderType.Ics] = firstIcsError;
+                    else LastErrors.TryRemove(AccountProviderType.Ics, out _);
+                }
+                else if (_eventsByProvider.ContainsKey(AccountProviderType.Ics))
+                {
+                    var copy = new Dictionary<AccountProviderType, List<SyncedEvent>>(_eventsByProvider);
+                    copy.Remove(AccountProviderType.Ics);
+                    _eventsByProvider = copy;
+                    LastErrors.TryRemove(AccountProviderType.Ics, out _);
+                    anySuccess = true;
                 }
 
                 if (anySuccess)
@@ -118,7 +218,7 @@ namespace CalendarWinUI3.Models.Accounts
             }
         }
 
-        /// <summary>断开账户时移除其同步下来的数据</summary>
+        /// <summary>断开账户或清空某类数据源时移除其同步下来的数据</summary>
         public static void RemoveProvider(AccountProviderType provider)
         {
             var copy = new Dictionary<AccountProviderType, List<SyncedEvent>>(_eventsByProvider);
@@ -167,9 +267,12 @@ namespace CalendarWinUI3.Models.Accounts
                 var cache = JsonSerializer.Deserialize<CacheFile>(File.ReadAllText(CachePath));
                 if (cache == null) return;
 
-                var connected = AccountManager.ConnectedProviders().ToHashSet();
+                var active = AccountManager.ConnectedProviders().ToHashSet();
+                if (IcsSubscriptionManager.HasEnabledSubscriptions())
+                    active.Add(AccountProviderType.Ics);
+
                 _eventsByProvider = cache.Events
-                    .Where(e => connected.Contains(e.Provider))
+                    .Where(e => active.Contains(e.Provider))
                     .GroupBy(e => e.Provider)
                     .ToDictionary(g => g.Key, g => g.ToList());
 

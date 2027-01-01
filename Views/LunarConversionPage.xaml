@@ -8,30 +8,115 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid Margin="24">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="auto"/>
-            <RowDefinition Height="auto"/>
-            <RowDefinition Height="auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="24" Spacing="12" VerticalAlignment="Bottom">
-            <DatePicker x:Uid="Conversion_Gregorian" x:Name="GregorianPicker" DateChanged="GregorianPicker_DateChanged" />
-            <Border x:Name="gregorianRocYearBadge"
-                    Visibility="Collapsed"
-                    VerticalAlignment="Bottom"
-                    Height="32"
-                    Padding="12,0"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+    <ScrollViewer Padding="36,48,36,36">
+        <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Stretch">
+            <!-- 1. 公历选择卡片 -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1">
-                <TextBlock x:Name="gregorianRocYearText"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource BodyTextBlockStyle}"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="12">
+                    <TextBlock x:Uid="Conversion_GregorianTitle" Text="公历日期"
+                               FontSize="16" FontWeight="SemiBold"
+                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                        <DatePicker x:Uid="Conversion_Gregorian" x:Name="GregorianPicker"
+                                    DateChanged="GregorianPicker_DateChanged"/>
+                        <Border x:Name="gregorianRocYearBadge"
+                                Visibility="Collapsed"
+                                VerticalAlignment="Bottom"
+                                Height="32"
+                                Padding="12,0"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <TextBlock x:Name="gregorianRocYearText"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource BodyTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. 农历选择卡片（支持闰月与准确大小月天数） -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="14">
+                    <TextBlock x:Uid="Conversion_LunarTitle" Text="农历日期"
+                               FontSize="16" FontWeight="SemiBold"
+                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+
+                    <Grid ColumnSpacing="12" RowSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 农历年 -->
+                        <NumberBox Grid.Column="0" x:Uid="Conversion_LunarYear" x:Name="LunarYearBox"
+                                   Minimum="1901" Maximum="2099"
+                                   SpinButtonPlacementMode="Inline"
+                                   ValueChanged="LunarYearBox_ValueChanged"/>
+
+                        <!-- 农历月 -->
+                        <ComboBox Grid.Column="1" x:Uid="Conversion_LunarMonth" x:Name="LunarMonthComboBox"
+                                  HorizontalAlignment="Stretch"
+                                  SelectionChanged="LunarMonthComboBox_SelectionChanged"/>
+
+                        <!-- 农历日 -->
+                        <ComboBox Grid.Column="2" x:Uid="Conversion_LunarDay" x:Name="LunarDayComboBox"
+                                  HorizontalAlignment="Stretch"
+                                  SelectionChanged="LunarDayComboBox_SelectionChanged"/>
+                    </Grid>
+
+                    <!-- 闰月开关（仅当所选年份该月为闰月时显示） -->
+                    <Border x:Name="LeapMonthPanel" Visibility="Collapsed"
+                            Padding="14,8" CornerRadius="6"
+                            Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="LeapMonthLabel" VerticalAlignment="Center" FontSize="14"/>
+                            <ToggleSwitch Grid.Column="1" x:Name="LeapMonthSwitch"
+                                          MinWidth="0" OnContent="" OffContent=""
+                                          Toggled="LeapMonthSwitch_Toggled"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. 转换结果总览与快捷跳转 -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock x:Name="SummarySolarText" FontSize="22" FontWeight="Bold"
+                               HorizontalAlignment="Center" TextWrapping="WrapWholeWords" TextAlignment="Center"
+                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                    <TextBlock x:Name="SummaryLunarText" FontSize="15"
+                               HorizontalAlignment="Center" TextWrapping="WrapWholeWords" TextAlignment="Center"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Margin="0,8,0,0">
+                        <Button Style="{StaticResource AccentButtonStyle}" Click="JumpCalendarBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE787;" FontSize="14"/>
+                                <TextBlock x:Uid="Conversion_JumpCalendar" Text="在日历中查看"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="JumpAlmanacBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE734;" FontSize="14"/>
+                                <TextBlock x:Uid="Almanac_OpenFull" Text="查看老黄历"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
             </Border>
         </StackPanel>
-        <DatePicker x:Uid="Conversion_Lunar" Grid.Row="1" x:Name="LunarPicker" Margin="24" DateChanged="LunarPicker_DateChanged" />
-    </Grid>
+    </ScrollViewer>
 </Page>

@@ -8,75 +8,103 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
     xmlns:models="using:CalendarWinUI3.Models"
-    xmlns:converters="using:CalendarWinUI3.Views.Converter" 
-    xmlns:system="using:System" xmlns:usercontrols="using:CalendarWinUI3.Views.UserControls"
+    xmlns:converters="using:CalendarWinUI3.Views.Converter"
+    xmlns:usercontrols="using:CalendarWinUI3.Views.UserControls"
     mc:Ignorable="d"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
     <Page.Resources>
         <converters:HolidayForegroundConverter x:Key="HolidayForegroundConverter"/>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <converters:BoolToForegroundConverter x:Key="BoolToForegroundConverter"/>
+        <converters:DayCellForegroundConverter x:Key="DayCellForegroundConverter"/>
         <converters:IntToVisibilityConverter x:Key="IntToVisibilityConverter"/>
         <converters:WidthConverter x:Key="WidthConverter"/>
         <converters:HeightConverter x:Key="HeightConverter"/>
         <converters:BoolToAccentColorConverter x:Key="BoolToAccentColorConverter"/>
         <converters:BoolToOpacityConverter x:Key="BoolToOpacityConverter"/>
         <converters:WeekNoToStringConverter x:Key="WeekNoToStringConverter"/>
-        <Style x:Key="WeekGridView_ItemContainerStyle"
-            TargetType="GridViewItem">
+        <Style x:Key="WeekGridView_ItemContainerStyle" TargetType="GridViewItem">
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="FontSize" Value="14"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
         </Style>
         <DataTemplate x:Key="WeekTemplate" x:DataType="models:ChineseDay">
-            <Border x:Name="weekBlockBorder" HorizontalAlignment="Stretch">
-                <Grid>
-                    <TextBlock Text="{x:Bind WeekNo, Converter={StaticResource WeekNoToStringConverter}}" FontSize="14"/>
-                </Grid>
+            <Border x:Name="weekBlockBorder" HorizontalAlignment="Stretch" Padding="0,4">
+                <TextBlock Text="{x:Bind WeekNo, Converter={StaticResource WeekNoToStringConverter}}"
+                           FontSize="13" FontWeight="SemiBold"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           HorizontalAlignment="Center"/>
             </Border>
         </DataTemplate>
         <DataTemplate x:Key="MonthTemplate" x:DataType="models:Day">
-            <Border x:Name="dayBlockBorder" HorizontalAlignment="Center">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="12"/>
-                        <RowDefinition Height="auto"/>
-                        <RowDefinition Height="auto"/>
-                        <RowDefinition Height="15"/>
-                    </Grid.RowDefinitions>
+            <Grid x:Name="dayBlockBorder"
+                  MinWidth="52" Height="64"
+                  Padding="2,3"
+                  Opacity="{x:Bind IsCurrentMonth, Converter={StaticResource BoolToOpacityConverter}}"
+                  ToolTipService.ToolTip="{x:Bind HolidayName}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="13"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="8"/>
+                </Grid.RowDefinitions>
 
-                    <TextBlock Text="{x:Bind WeekNo}" FontSize="10" HorizontalAlignment="Center" Visibility="{x:Bind ShowWeekNo, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                <!-- 左上角周数 -->
+                <TextBlock Text="{x:Bind WeekNo}"
+                           FontSize="9" FontWeight="Medium"
+                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                           HorizontalAlignment="Left" Margin="3,0,0,0"
+                           Visibility="{x:Bind ShowWeekNo, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
-                    <Border Grid.Row="1" 
-                            BorderBrush="{x:Bind IsToday, Converter={StaticResource BoolToAccentColorConverter}}" 
-                            BorderThickness="0" 
-                            Background="{x:Bind IsToday, Converter={StaticResource BoolToAccentColorConverter}}" 
-                            CornerRadius="14" Width="32" Height="32" Margin="5,0">
-                        <TextBlock Text="{x:Bind DayNo}" 
-                                   Opacity="{x:Bind IsCurrentMonth, Converter={StaticResource BoolToOpacityConverter}}" 
-                                   FontSize="22" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                    </Border>
-
-                    <TextBlock Grid.Row="2" Text="{x:Bind LunarDay}" FontSize="12"
-                               Opacity="{x:Bind IsCurrentMonth, Converter={StaticResource BoolToOpacityConverter}}" 
+                <!-- 右上角「休」角标 -->
+                <Border HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Margin="0,0,2,0" Padding="4,0" Height="14" CornerRadius="7"
+                        Background="#16A34A"
+                        Visibility="{x:Bind IsHoliday, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TextBlock x:Uid="Badge_Holiday" Text="休"
+                               FontSize="9" FontWeight="Bold" Foreground="White"
                                VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                    
-                    <Ellipse Grid.Row="3" Width="10" Height="10" Fill="Green" 
-                             Visibility="{x:Bind IsHoliday, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                </Border>
 
-                    <Ellipse Grid.Row="3" Width="10" Height="10" Fill="Red" 
-         Visibility="{x:Bind IsWorkdayOverride, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                <!-- 右上角「班」角标 -->
+                <Border HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Margin="0,0,2,0" Padding="4,0" Height="14" CornerRadius="7"
+                        Background="#DC2626"
+                        Visibility="{x:Bind IsWorkdayOverride, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TextBlock x:Uid="Badge_Workday" Text="班"
+                               FontSize="9" FontWeight="Bold" Foreground="White"
+                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Border>
 
-                    <!-- 已同步账户(Microsoft / Google)当天有日程 -->
-                    <Ellipse Grid.Row="3" Width="6" Height="6" Margin="0,0,6,0" HorizontalAlignment="Right"
-                             Fill="{ThemeResource AccentFillColorDefaultBrush}"
-                             Visibility="{x:Bind HasSyncedEvents, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                </Grid>
-            </Border>
+                <!-- 公历日数字（今日使用主题色圆底） -->
+                <Border Grid.Row="1"
+                        Background="{x:Bind IsToday, Converter={StaticResource BoolToAccentColorConverter}}"
+                        CornerRadius="15" Width="30" Height="30"
+                        HorizontalAlignment="Center">
+                    <TextBlock Text="{x:Bind DayNo}"
+                               Foreground="{Binding Converter={StaticResource DayCellForegroundConverter}}"
+                               FontSize="17" FontWeight="SemiBold"
+                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Border>
+
+                <!-- 农历 / 传统节日 / 当日节气 / 公历节日 -->
+                <TextBlock Grid.Row="2"
+                           Text="{x:Bind LunarDay}"
+                           Foreground="{Binding Converter={StaticResource DayCellForegroundConverter}, ConverterParameter=Lunar}"
+                           FontSize="11" MaxLines="1" TextTrimming="Clip"
+                           Margin="2,1,2,0"
+                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+
+                <!-- 已同步日程指示点 -->
+                <Ellipse Grid.Row="3" Width="5" Height="5"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                         Visibility="{x:Bind HasSyncedEvents, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            </Grid>
         </DataTemplate>
-       
     </Page.Resources>
-    
-    <Grid x:Name="rootGrid" Margin="24">
+
+    <Grid x:Name="rootGrid" Margin="24,8,24,24">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <!-- 窄窗口 -->
@@ -123,39 +151,52 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="auto" MinWidth="400"/>
+            <ColumnDefinition Width="auto" MinWidth="420"/>
             <ColumnDefinition Width="auto"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <GridView x:Name="weekGridView" 
-                  ItemTemplate="{StaticResource WeekTemplate}" 
-                  ItemContainerStyle="{StaticResource WeekGridView_ItemContainerStyle}"
-                  HorizontalAlignment="Stretch" VerticalAlignment="Top"
-                  SizeChanged="weekGridView_SizeChanged">
-            <GridView.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="7" 
-                           HorizontalAlignment="Stretch"/>
-                </ItemsPanelTemplate>
-            </GridView.ItemsPanel>
-        </GridView>
 
-        <GridView x:Name="monthGridView" Grid.Row="1" 
-                  ItemTemplate="{StaticResource MonthTemplate}"
-                  VerticalAlignment="Stretch"
-                  SizeChanged="monthGridView_SizeChanged">
-            <GridView.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <ItemsWrapGrid
-              MaximumRowsOrColumns="7" HorizontalAlignment="Stretch"
-                Orientation="Horizontal"/>
-                </ItemsPanelTemplate>
-            </GridView.ItemsPanel>
-        </GridView>
+        <Border x:Name="CalendarCard" Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,6,6,6">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <GridView x:Name="weekGridView"
+                          ItemTemplate="{StaticResource WeekTemplate}"
+                          ItemContainerStyle="{StaticResource WeekGridView_ItemContainerStyle}"
+                          SelectionMode="None"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                          SizeChanged="weekGridView_SizeChanged">
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="7"
+                                           HorizontalAlignment="Stretch"/>
+                        </ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
+                </GridView>
+
+                <GridView x:Name="monthGridView" Grid.Row="1"
+                          ItemTemplate="{StaticResource MonthTemplate}"
+                          VerticalAlignment="Stretch"
+                          SizeChanged="monthGridView_SizeChanged">
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsWrapGrid MaximumRowsOrColumns="7" HorizontalAlignment="Stretch"
+                                           Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
+                </GridView>
+            </Grid>
+        </Border>
 
         <!-- 竖向分隔(宽窗口) -->
         <toolkit:GridSplitter x:Name="GridSplitter" Grid.Row="0" Grid.RowSpan="4" Grid.Column="1"
-            Width="2" MinHeight="8" Height="Auto"
+            Width="6" MinHeight="8" Height="Auto"
             Background="Transparent"
             HorizontalAlignment="Stretch"
             VerticalAlignment="Stretch"
@@ -174,7 +215,7 @@
 
         <usercontrols:ChineseAlmanac x:Name="ChineseAlmanacControl"
                                      Grid.Row="0" Grid.RowSpan="4" Grid.Column="2" />
-       
+
     </Grid>
 
 </Page>

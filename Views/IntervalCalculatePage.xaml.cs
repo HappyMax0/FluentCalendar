@@ -1,70 +1,122 @@
 using CalendarWinUI3.Models.Utils;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.Windows.ApplicationModel.Resources;
 using System;
-using System.Text;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace CalendarWinUI3.Views
 {
-    /// <summary>
-    /// An empty page that can be used on its own or navigated to within a Frame.
-    /// </summary>
     public sealed partial class IntervalCalculatePage : Page
     {
+        private DateTime _computedOffsetDate = DateTime.Today;
+
         public IntervalCalculatePage()
         {
             InitializeComponent();
+
+            var today = new DateTimeOffset(DateTime.Today);
+            datePicker1.Date = today;
+            datePicker2.Date = today.AddDays(30);
+            offsetBasePicker.Date = today;
+
             Loaded += (s, e) =>
             {
                 HolidayProvider.Changed += OnHolidayChanged;
-                UpdateRocYears();
+                RefreshAll();
             };
             Unloaded += (s, e) => HolidayProvider.Changed -= OnHolidayChanged;
         }
 
         private void OnHolidayChanged()
         {
-            DispatcherQueue.TryEnqueue(UpdateRocYears);
+            DispatcherQueue.TryEnqueue(RefreshAll);
         }
 
-        private void UpdateRocYears()
+        private void RefreshAll()
         {
+            UpdateIntervalResult();
+            UpdateOffsetResult();
+        }
+
+        private void UpdateIntervalResult()
+        {
+            if (datePicker1 == null || datePicker2 == null || intervalResultText == null) return;
+
             Helper.UpdateRocYearBadge(rocYearBadge1, rocYearText1, datePicker1.Date);
             Helper.UpdateRocYearBadge(rocYearBadge2, rocYearText2, datePicker2.Date);
+
+            DateTime start = datePicker1.Date.Date;
+            DateTime end = datePicker2.Date.Date;
+            long rawDays = (long)(end - start).TotalDays;
+            long absDays = Math.Abs(rawDays);
+            long weeks = absDays / 7;
+            long remDays = absDays % 7;
+            long weekdays = Helper.CountWeekdaysBetween(start, end);
+
+            string dayUnit = Loc.Get("Interval_Days", "天");
+            intervalResultText.Text = $"{rawDays} {dayUnit}";
+            intervalBreakdownText.Text = string.Format(
+                Loc.Get("Interval_Breakdown", "共 {0} 周零 {1} 天 · 含 {2} 个工作日"),
+                weeks, remDays, weekdays);
         }
 
-        private void datePicker1_DateChanged(object sender, DatePickerValueChangedEventArgs e)
+        private void UpdateOffsetResult()
         {
-            Helper.UpdateRocYearBadge(rocYearBadge1, rocYearText1, e.NewDate);
-        }
+            if (offsetBasePicker == null || offsetDaysBox == null || offsetResultDateText == null) return;
 
-        private void datePicker2_DateChanged(object sender, DatePickerValueChangedEventArgs e)
-        {
-            Helper.UpdateRocYearBadge(rocYearBadge2, rocYearText2, e.NewDate);
-        }
+            Helper.UpdateRocYearBadge(offsetRocYearBadge, offsetRocYearText, offsetBasePicker.Date);
 
-        private async void CalculateBtn_Click(object sender, RoutedEventArgs e)
-        {
-            var timeSpan = datePicker2.Date - datePicker1.Date;
+            DateTime baseDate = offsetBasePicker.Date.Date;
+            double rawVal = offsetDaysBox.Value;
+            int delta = double.IsNaN(rawVal) ? 0 : (int)Math.Round(rawVal);
 
-            var loader = new ResourceLoader();
-            string dayText = loader.GetString("Interval_Days");
-
-            string interval = $"{timeSpan.Days} {dayText}";
-
-            var dialog = new ContentDialog
+            try
             {
-                Title = loader.GetString("Interval_Title"),
-                Content = interval,
-                PrimaryButtonText = loader.GetString("Interval_OK"),
-                XamlRoot = this.XamlRoot
-            };
+                _computedOffsetDate = baseDate.AddDays(delta);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                _computedOffsetDate = baseDate;
+            }
 
-            await dialog.ShowAsync();
+            string weekday = Helper.GetWeekdayShortName(_computedOffsetDate.DayOfWeek);
+            string baseText = $"{_computedOffsetDate.Year}年{_computedOffsetDate.Month}月{_computedOffsetDate.Day}日";
+            offsetResultDateText.Text = $"{Helper.AppendRocYear(baseText, _computedOffsetDate.Year)} · {string.Format(Loc.Get("Weekday_ShortPrefix", "周{0}"), weekday)}";
+
+            var almanac = Helper.GetChineseDay(_computedOffsetDate, DateTime.Today);
+            offsetResultLunarText.Text = $"{almanac.LunarDay} · {almanac.SixtyCycleDay}";
+        }
+
+        private void datePicker1_DateChanged(object sender, DatePickerValueChangedEventArgs e) => UpdateIntervalResult();
+
+        private void datePicker2_DateChanged(object sender, DatePickerValueChangedEventArgs e) => UpdateIntervalResult();
+
+        private void SwapBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var tmp = datePicker1.Date;
+            datePicker1.Date = datePicker2.Date;
+            datePicker2.Date = tmp;
+            UpdateIntervalResult();
+        }
+
+        private void offsetBasePicker_DateChanged(object sender, DatePickerValueChangedEventArgs e) => UpdateOffsetResult();
+
+        private void offsetDaysBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args) => UpdateOffsetResult();
+
+        private void OffsetPreset_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && int.TryParse(btn.Tag?.ToString(), out int preset))
+            {
+                offsetDaysBox.Value = preset;
+                UpdateOffsetResult();
+            }
+        }
+
+        private void JumpOffsetCalendarBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (App.M_Window is MainWindow mainWindow)
+            {
+                mainWindow.NavigateToCalendar(_computedOffsetDate);
+            }
         }
     }
 }

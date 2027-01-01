@@ -28,6 +28,7 @@ namespace CalendarWinUI3.Views
             this.InitializeComponent();
 
             weekGridView.SelectionChanged += WeekGridView_SelectionChanged;
+            this.ActualThemeChanged += (s, e) => Reload();
 
             // 节假日数据加载完成 / 地区切换 / 账户日程同步完成后刷新
             this.Loaded += (s, e) =>
@@ -79,7 +80,7 @@ namespace CalendarWinUI3.Views
                     dayOfWeek = DayOfWeek.Monday;
                 }
 
-                isShowWeekNo = localSettings.Values["ShowWeekNo"] is bool;
+                isShowWeekNo = localSettings.Values["ShowWeekNo"] is bool showWeekNo && showWeekNo;
 
                 Reload();
             }

@@ -1,5 +1,5 @@
 ﻿// HolidayProvider.cs
-// 节假日管理：按地区(中国大陆/香港/澳门/台湾)加载、缓存、查询法定节假日与调休。
+// 节假日管理：按地区(中国大陆/香港特别行政区/澳门特别行政区/台湾、澎湖、金门、马祖)加载、缓存、离线兜底与查询法定节假日与调休。
 // 数据缓存在应用的 LocalFolder\Holidays 下（安装目录是只读的，不能写）。
 
 using System;
@@ -33,6 +33,8 @@ namespace CalendarWinUI3.Models.Utils
         private static readonly Dictionary<string, Task<HolidayData?>> Inflight = new();
         private static readonly Dictionary<string, DateTime> FailedAt = new();
 
+        public static bool IsLoading(int year) => Inflight.ContainsKey($"{Region}:{year}");
+
         /// <summary>
         /// 切换节假日地区。会清空内存数据并通知界面刷新，随后在后台加载当年数据。
         /// </summary>
@@ -53,7 +55,16 @@ namespace CalendarWinUI3.Models.Utils
         }
 
         /// <summary>
-        /// 获取某年的节假日数据：内存 → 本地缓存 → 网络。返回 null 表示该年份暂无数据(未发布或离线)。
+        /// 获取已加载或内置离线兜底的某年节假日数据（同步读取，不发起网络请求）。
+        /// </summary>
+        public static HolidayData? GetLoadedOrFallback(int year)
+        {
+            var loaded = HolidayDatas.FirstOrDefault(x => x.Year == year);
+            return loaded ?? HolidaySources.GetOfflineFallback(Region, year);
+        }
+
+        /// <summary>
+        /// 获取某年的节假日数据：内存 → 本地缓存 → 网络 → 离线兜底。
         /// </summary>
         public static Task<HolidayData?> GetHolidayData(int year)
         {
@@ -66,7 +77,7 @@ namespace CalendarWinUI3.Models.Utils
             if (Inflight.TryGetValue(key, out var running)) return running;
 
             if (FailedAt.TryGetValue(key, out var failedAt) && DateTime.UtcNow - failedAt < RetryCooldown)
-                return Task.FromResult<HolidayData?>(null);
+                return Task.FromResult(HolidaySources.GetOfflineFallback(region, year));
 
             var task = LoadAsync(region, year, key);
             Inflight[key] = task;
@@ -118,18 +129,18 @@ namespace CalendarWinUI3.Models.Utils
                         {
                             foreach (var d in fetched)
                             {
-                                if (!HolidayDatas.Any(x => x.Year == d.Year))
-                                    HolidayDatas.Add(d);
+                                HolidayDatas.RemoveAll(x => x.Year == d.Year);
+                                HolidayDatas.Add(d);
                             }
 
                             Changed?.Invoke();
                         }
 
-                        return result;
+                        return result ?? HolidaySources.GetOfflineFallback(region, year);
                     }
 
-                    // 网络失败：退回过期缓存
-                    result = stale;
+                    // 网络失败：退回过期缓存或内置离线兜底数据
+                    result = stale ?? HolidaySources.GetOfflineFallback(region, year);
                     if (result == null) FailedAt[key] = DateTime.UtcNow;
                 }
 
@@ -146,6 +157,7 @@ namespace CalendarWinUI3.Models.Utils
             finally
             {
                 Inflight.Remove(key);
+                Changed?.Invoke();
             }
         }
 
@@ -253,15 +265,13 @@ namespace CalendarWinUI3.Models.Utils
 
         public static HolidayDay? GetHolidayDay(DateTime date)
         {
-            var holidayData = HolidayDatas.FirstOrDefault(x => x.Year == date.Year);
+            var holidayData = GetLoadedOrFallback(date.Year);
             return holidayData?.Days?.FirstOrDefault(it => it.Date == date.Date);
         }
 
         public static string GetHolidayName(DateTime date)
         {
-            var holidayData = HolidayDatas.FirstOrDefault(x => x.Year == date.Year);
-            var holiday = holidayData?.Days.FirstOrDefault(it => it.Date == date);
-            return holiday?.Name ?? string.Empty;
+            return GetHolidayDay(date)?.Name ?? string.Empty;
         }
     }
 }

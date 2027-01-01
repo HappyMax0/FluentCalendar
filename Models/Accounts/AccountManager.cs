@@ -21,7 +21,8 @@ namespace CalendarWinUI3.Models.Accounts
     public enum AccountProviderType
     {
         Microsoft,
-        Google
+        Google,
+        Ics
     }
 
     /// <summary>
@@ -120,10 +121,8 @@ namespace CalendarWinUI3.Models.Accounts
 
         public static IEnumerable<AccountProviderType> ConnectedProviders()
         {
-            foreach (AccountProviderType type in Enum.GetValues(typeof(AccountProviderType)))
-            {
-                if (IsConnected(type)) yield return type;
-            }
+            if (IsConnected(AccountProviderType.Microsoft)) yield return AccountProviderType.Microsoft;
+            if (IsConnected(AccountProviderType.Google)) yield return AccountProviderType.Google;
         }
 
         #endregion

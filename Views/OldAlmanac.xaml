@@ -6,75 +6,295 @@
     xmlns:local="using:CalendarWinUI3.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:converter="using:CalendarWinUI3.Views.Converter"
+    xmlns:helpers="using:CalendarWinUI3.Views.Helpers"
     mc:Ignorable="d">
+    <Page.Resources>
+        <converter:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        <converter:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </Page.Resources>
 
-    <Grid Margin="48,24">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="auto"/>
-            <RowDefinition Height="auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <ScrollViewer Padding="36,8,36,36">
+        <StackPanel Spacing="12" MaxWidth="880" HorizontalAlignment="Stretch">
+            <!-- 1. 主视觉卡片：公历、农历大字、干支三柱与节气/节日标签 -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    CornerRadius="8" Padding="24,20"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <StackPanel Spacing="12" HorizontalAlignment="Stretch">
+                    <TextBlock Text="{x:Bind ViewModel.SolarDate, Mode=OneWay}"
+                               FontSize="16" HorizontalAlignment="Center"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextWrapping="WrapWholeWords"/>
 
-        <Border
-    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-    CornerRadius="8"
-    Padding="16"
-    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-    BorderThickness="1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="100"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="100"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="1" HorizontalAlignment="Center">
-                    <TextBlock Text="{x:Bind ViewModel.SolarDate}" FontSize="20"/>
-                    <TextBlock Text="{x:Bind ViewModel.SixtyCycleDate}"/>
-                    <TextBlock Text="{x:Bind ViewModel.LunarDate}"/>
+                    <TextBlock Text="{x:Bind ViewModel.LunarDate, Mode=OneWay}"
+                               FontSize="34" FontWeight="Bold" HorizontalAlignment="Center"
+                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                               TextAlignment="Center"/>
+
+                    <!-- 干支三柱：年柱 / 月柱 / 日柱 -->
+                    <Grid ColumnSpacing="10" Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" CornerRadius="6" Padding="12,10"
+                                Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                            <StackPanel HorizontalAlignment="Center" Spacing="2">
+                                <TextBlock x:Uid="Almanac_YearPillar" Text="年柱" FontSize="12"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock Text="{x:Bind ViewModel.YearPillar, Mode=OneWay}"
+                                           FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" CornerRadius="6" Padding="12,10"
+                                Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                            <StackPanel HorizontalAlignment="Center" Spacing="2">
+                                <TextBlock x:Uid="Almanac_MonthPillar" Text="月柱" FontSize="12"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock Text="{x:Bind ViewModel.MonthPillar, Mode=OneWay}"
+                                           FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" CornerRadius="6" Padding="12,10"
+                                Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                            <StackPanel HorizontalAlignment="Center" Spacing="2">
+                                <TextBlock x:Uid="Almanac_DayPillar" Text="日柱" FontSize="12"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock Text="{x:Bind ViewModel.DayPillar, Mode=OneWay}"
+                                           FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- 星座 / 节气 / 节日 / 季节标签 -->
+                    <helpers:WrapPanel HorizontalSpacing="6" VerticalSpacing="6" HorizontalAlignment="Center">
+                        <Border Padding="10,4" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                Visibility="{x:Bind ViewModel.Constellation, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                            <TextBlock Text="{x:Bind ViewModel.Constellation, Mode=OneWay}" FontSize="12"/>
+                        </Border>
+                        <Border Padding="10,4" CornerRadius="6" Background="{ThemeResource AccentFillColorTertiaryBrush}"
+                                Visibility="{x:Bind ViewModel.SolarTerms, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                            <TextBlock Text="{x:Bind ViewModel.SolarTerms, Mode=OneWay}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
+                        </Border>
+                        <Border Padding="10,4" CornerRadius="6" Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                Visibility="{x:Bind ViewModel.LunarFestival, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                            <TextBlock Text="{x:Bind ViewModel.LunarFestival, Mode=OneWay}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
+                        </Border>
+                        <Border Padding="10,4" CornerRadius="6" Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                Visibility="{x:Bind ViewModel.SolarFestival, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                            <TextBlock Text="{x:Bind ViewModel.SolarFestival, Mode=OneWay}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
+                        </Border>
+                        <Border Padding="10,4" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                Visibility="{x:Bind ViewModel.PlumRainDay, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                            <TextBlock Text="{x:Bind ViewModel.PlumRainDay, Mode=OneWay}" FontSize="12"/>
+                        </Border>
+                        <Border Padding="10,4" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                Visibility="{x:Bind ViewModel.DogDay, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                            <TextBlock Text="{x:Bind ViewModel.DogDay, Mode=OneWay}" FontSize="12"/>
+                        </Border>
+                        <Border Padding="10,4" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                Visibility="{x:Bind ViewModel.NineDay, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                            <TextBlock Text="{x:Bind ViewModel.NineDay, Mode=OneWay}" FontSize="12"/>
+                        </Border>
+                    </helpers:WrapPanel>
                 </StackPanel>
-            </Grid>
-        </Border>
+            </Border>
 
-        <Border Grid.Row="1"
-Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-CornerRadius="8"
-Padding="16"
-BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-BorderThickness="1">
-            <StackPanel Grid.Column="1" HorizontalAlignment="Left" Margin="12">
-                <TextBlock x:Uid="MonthPage_Recommended" Margin="0,10,0,5" FontSize="22" IsColorFontEnabled="True" Foreground="Green" TextWrapping="WrapWholeWords"/>
-                <TextBlock Text="{x:Bind ViewModel.Recommends}" TextWrapping="WrapWholeWords" />
-                <TextBlock x:Uid="MonthPage_Prohibited" Margin="0,10,0,5" FontSize="22" IsColorFontEnabled="True" Foreground="Red" TextWrapping="WrapWholeWords"/>
-                <TextBlock Text="{x:Bind ViewModel.Avoids}" TextWrapping="WrapWholeWords" />
-            </StackPanel>
-        </Border>
+            <!-- 2. 宜忌卡片 -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    CornerRadius="8" Padding="20,16"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="32" Height="32" CornerRadius="8" Background="#2416A34A"
+                                VerticalAlignment="Top" Margin="0,0,14,0">
+                            <TextBlock x:Uid="Almanac_RecommendsShort" Text="宜" FontSize="16" FontWeight="Bold"
+                                       Foreground="#16A34A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.RecommendList, Mode=OneWay}"
+                                          Visibility="{x:Bind ViewModel.HasRecommends, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <helpers:WrapPanel HorizontalSpacing="6" VerticalSpacing="6"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="10,4" CornerRadius="6"
+                                                Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                            <TextBlock Text="{Binding}" FontSize="13"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Uid="Almanac_None" Text="无" FontSize="14" Margin="0,5,0,0"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Visibility="{x:Bind ViewModel.HasNoRecommends, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </StackPanel>
+                    </Grid>
 
-        <Border Grid.Row="2"
-Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-CornerRadius="8"
-Padding="16"
-BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-BorderThickness="1">
-            <StackPanel HorizontalAlignment="Left" Margin="12">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock x:Uid="GoodGods" Margin="10" FontSize="18" TextWrapping="WrapWholeWords" Foreground="Red"/>
-                    <TextBlock Text="{x:Bind ViewModel.GoodGods}" VerticalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock x:Uid="BadGods" Margin="10" FontSize="18" TextWrapping="WrapWholeWords" Foreground="Red"/>
-                    <TextBlock Text="{x:Bind ViewModel.BadGods}" VerticalAlignment="Center" TextWrapping="WrapWholeWords" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock x:Uid="OldAlmanacPage_FetusDay" Margin="10" FontSize="18" TextWrapping="WrapWholeWords" Foreground="Red"/>
-                    <TextBlock Text="{x:Bind ViewModel.FetusDay}" VerticalAlignment="Center" TextWrapping="WrapWholeWords" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock x:Uid="OldAlmanacPage_PengZu" Margin="10" FontSize="18" TextWrapping="WrapWholeWords" Foreground="Red"/>
-                    <TextBlock Text="{x:Bind ViewModel.PengZu}" VerticalAlignment="Center" TextWrapping="WrapWholeWords" />
-                </StackPanel>
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
 
-            </StackPanel>
-        </Border>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="32" Height="32" CornerRadius="8" Background="#24DC2626"
+                                VerticalAlignment="Top" Margin="0,0,14,0">
+                            <TextBlock x:Uid="Almanac_AvoidsShort" Text="忌" FontSize="16" FontWeight="Bold"
+                                       Foreground="#DC2626" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.AvoidList, Mode=OneWay}"
+                                          Visibility="{x:Bind ViewModel.HasAvoids, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <helpers:WrapPanel HorizontalSpacing="6" VerticalSpacing="6"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="10,4" CornerRadius="6"
+                                                Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                            <TextBlock Text="{Binding}" FontSize="13"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Uid="Almanac_None" Text="无" FontSize="14" Margin="0,5,0,0"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Visibility="{x:Bind ViewModel.HasNoAvoids, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
 
-    </Grid>
+            <!-- 3. 神煞、胎神、彭祖、五行纳音、日九星、十二建星、二十八宿 -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    CornerRadius="8" Padding="20,12"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <StackPanel Spacing="0">
+                    <!-- 吉神宜趋 -->
+                    <Grid Padding="0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="GoodGods" FontSize="14" FontWeight="SemiBold" Foreground="#16A34A"/>
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.GoodGods, Mode=OneWay}"
+                                   FontSize="14" TextWrapping="WrapWholeWords" HorizontalAlignment="Right" TextAlignment="Right"/>
+                    </Grid>
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+
+                    <!-- 凶神宜忌 -->
+                    <Grid Padding="0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="BadGods" FontSize="14" FontWeight="SemiBold" Foreground="#DC2626"/>
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.BadGods, Mode=OneWay}"
+                                   FontSize="14" TextWrapping="WrapWholeWords" HorizontalAlignment="Right" TextAlignment="Right"/>
+                    </Grid>
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+
+                    <!-- 今日胎神 -->
+                    <Grid Padding="0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="OldAlmanacPage_FetusDay" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.FetusDay, Mode=OneWay}"
+                                   FontSize="14" TextWrapping="WrapWholeWords" HorizontalAlignment="Right" TextAlignment="Right"/>
+                    </Grid>
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+
+                    <!-- 彭祖百忌 -->
+                    <Grid Padding="0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="OldAlmanacPage_PengZu" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.PengZu, Mode=OneWay}"
+                                   FontSize="14" TextWrapping="WrapWholeWords" HorizontalAlignment="Right" TextAlignment="Right"/>
+                    </Grid>
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+
+                    <!-- 五行纳音 -->
+                    <Grid Padding="0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="Almanac_FiveElements" Text="五行纳音" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.FiveElements, Mode=OneWay}"
+                                   FontSize="14" TextWrapping="WrapWholeWords" HorizontalAlignment="Right" TextAlignment="Right"/>
+                    </Grid>
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+
+                    <!-- 日九星 -->
+                    <Grid Padding="0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="Almanac_NineStar" Text="日九星" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.NineStar, Mode=OneWay}"
+                                   FontSize="14" TextWrapping="WrapWholeWords" HorizontalAlignment="Right" TextAlignment="Right"/>
+                    </Grid>
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+
+                    <!-- 十二建星 -->
+                    <Grid Padding="0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="Almanac_Duty" Text="十二建星" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Duty, Mode=OneWay}"
+                                   FontSize="14" TextWrapping="WrapWholeWords" HorizontalAlignment="Right" TextAlignment="Right"/>
+                    </Grid>
+                    <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+
+                    <!-- 二十八宿 -->
+                    <Grid Padding="0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="Almanac_TwentyEightStar" Text="二十八宿" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.TwentyEightStar, Mode=OneWay}"
+                                   FontSize="14" TextWrapping="WrapWholeWords" HorizontalAlignment="Right" TextAlignment="Right"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </Page>

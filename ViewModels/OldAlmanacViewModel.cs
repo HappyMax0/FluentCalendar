@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Runtime.CompilerServices;
 
 namespace CalendarWinUI3.ViewModels
 {
@@ -11,141 +9,203 @@ namespace CalendarWinUI3.ViewModels
     {
         public bool IsUpdatingDateFromCode { get; set; }
 
-
         private DateTimeOffset _selectedDay = DateTime.Now;
         public DateTimeOffset SelectedDay
         {
             get => _selectedDay;
-            set
-            {
-                _selectedDay = value;
-                PropertyChanged?.Invoke(this,
-                    new PropertyChangedEventArgs(nameof(SelectedDay)));
-            }
+            set => SetField(ref _selectedDay, value);
         }
 
-
-        private String _solarDate;
-        public String SolarDate
+        private string _solarDate;
+        public string SolarDate
         {
             get => _solarDate;
-            set
-            {
-                _solarDate = value;
-                PropertyChanged?.Invoke(this,
-                    new PropertyChangedEventArgs(nameof(SolarDate)));
-            }
+            set => SetField(ref _solarDate, value);
         }
 
-        private String _lunarDate;
-        public String LunarDate
+        private string _lunarDate;
+        public string LunarDate
         {
             get => _lunarDate;
-            set
-            {
-                _lunarDate = value;
-                PropertyChanged?.Invoke(this,
-                    new PropertyChangedEventArgs(nameof(LunarDate)));
-            }
+            set => SetField(ref _lunarDate, value);
         }
 
-        private String _sixtyCycleDate;
-        public String SixtyCycleDate
+        private string _sixtyCycleDate;
+        public string SixtyCycleDate
         {
             get => _sixtyCycleDate;
-            set
-            {
-                _sixtyCycleDate = value;
-                PropertyChanged?.Invoke(this,
-                    new PropertyChangedEventArgs(nameof(SixtyCycleDate)));
-            }
+            set => SetField(ref _sixtyCycleDate, value);
         }
 
-        private String _recommends;
-        public String Recommends
+        private string _yearPillar;
+        public string YearPillar
+        {
+            get => _yearPillar;
+            set => SetField(ref _yearPillar, value);
+        }
+
+        private string _monthPillar;
+        public string MonthPillar
+        {
+            get => _monthPillar;
+            set => SetField(ref _monthPillar, value);
+        }
+
+        private string _dayPillar;
+        public string DayPillar
+        {
+            get => _dayPillar;
+            set => SetField(ref _dayPillar, value);
+        }
+
+        private string _constellation;
+        public string Constellation
+        {
+            get => _constellation;
+            set => SetField(ref _constellation, value);
+        }
+
+        private string _solarTerms;
+        public string SolarTerms
+        {
+            get => _solarTerms;
+            set => SetField(ref _solarTerms, value);
+        }
+
+        private string _lunarFestival;
+        public string LunarFestival
+        {
+            get => _lunarFestival;
+            set => SetField(ref _lunarFestival, value);
+        }
+
+        private string _solarFestival;
+        public string SolarFestival
+        {
+            get => _solarFestival;
+            set => SetField(ref _solarFestival, value);
+        }
+
+        private string _plumRainDay;
+        public string PlumRainDay
+        {
+            get => _plumRainDay;
+            set => SetField(ref _plumRainDay, value);
+        }
+
+        private string _dogDay;
+        public string DogDay
+        {
+            get => _dogDay;
+            set => SetField(ref _dogDay, value);
+        }
+
+        private string _nineDay;
+        public string NineDay
+        {
+            get => _nineDay;
+            set => SetField(ref _nineDay, value);
+        }
+
+        private List<string> _recommendList = new();
+        public List<string> RecommendList
+        {
+            get => _recommendList;
+            set { if (SetField(ref _recommendList, value)) { OnPropertyChanged(nameof(HasRecommends)); OnPropertyChanged(nameof(HasNoRecommends)); } }
+        }
+        public bool HasRecommends => _recommendList != null && _recommendList.Count > 0;
+        public bool HasNoRecommends => !HasRecommends;
+
+        private List<string> _avoidList = new();
+        public List<string> AvoidList
+        {
+            get => _avoidList;
+            set { if (SetField(ref _avoidList, value)) { OnPropertyChanged(nameof(HasAvoids)); OnPropertyChanged(nameof(HasNoAvoids)); } }
+        }
+        public bool HasAvoids => _avoidList != null && _avoidList.Count > 0;
+        public bool HasNoAvoids => !HasAvoids;
+
+        private string _recommends;
+        public string Recommends
         {
             get => _recommends;
-            set
-            {
-                _recommends = value;
-                PropertyChanged?.Invoke(this,
-                    new PropertyChangedEventArgs(nameof(Recommends)));
-            }
+            set => SetField(ref _recommends, value);
         }
 
-        private String _avoids;
-        public String Avoids
+        private string _avoids;
+        public string Avoids
         {
             get => _avoids;
-            set
-            {
-                _avoids = value;
-                PropertyChanged?.Invoke(this,
-                    new PropertyChangedEventArgs(nameof(Avoids)));
-            }
+            set => SetField(ref _avoids, value);
         }
 
-        private String _goodGods;
-        public String GoodGods
+        private string _goodGods;
+        public string GoodGods
         {
             get => _goodGods;
-            set
-            {
-                _goodGods = value;
-                PropertyChanged?.Invoke(this,
-                    new PropertyChangedEventArgs(nameof(GoodGods)));
-            }
+            set => SetField(ref _goodGods, value);
         }
 
-        private String _badGods;
-        public String BadGods
+        private string _badGods;
+        public string BadGods
         {
             get => _badGods;
-            set
-            {
-                _badGods = value;
-                PropertyChanged?.Invoke(this,
-                    new PropertyChangedEventArgs(nameof(BadGods)));
-            }
+            set => SetField(ref _badGods, value);
         }
 
-        private String _pengZu;
-        public String PengZu
+        private string _pengZu;
+        public string PengZu
         {
             get => _pengZu;
-            set
-            {
-                _pengZu = value;
-                PropertyChanged?.Invoke(this,
-                    new PropertyChangedEventArgs(nameof(PengZu)));
-            }
+            set => SetField(ref _pengZu, value);
         }
 
-        private String _fetusDay;
-        public String FetusDay
+        private string _fetusDay;
+        public string FetusDay
         {
             get => _fetusDay;
-            set
-            {
-                _fetusDay = value;
-                PropertyChanged?.Invoke(this,
-                    new PropertyChangedEventArgs(nameof(FetusDay)));
-            }
+            set => SetField(ref _fetusDay, value);
         }
 
-        private String _nineStar;
-        public String NineStar
+        private string _fiveElements;
+        public string FiveElements
+        {
+            get => _fiveElements;
+            set => SetField(ref _fiveElements, value);
+        }
+
+        private string _nineStar;
+        public string NineStar
         {
             get => _nineStar;
-            set
-            {
-                _nineStar = value;
-                PropertyChanged?.Invoke(this,
-                    new PropertyChangedEventArgs(nameof(NineStar)));
-            }
+            set => SetField(ref _nineStar, value);
         }
 
+        private string _duty;
+        public string Duty
+        {
+            get => _duty;
+            set => SetField(ref _duty, value);
+        }
+
+        private string _twentyEightStar;
+        public string TwentyEightStar
+        {
+            get => _twentyEightStar;
+            set => SetField(ref _twentyEightStar, value);
+        }
 
         public event PropertyChangedEventHandler PropertyChanged;
+
+        private bool SetField<T>(ref T field, T value, [CallerMemberName] string propertyName = null)
+        {
+            if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+            field = value;
+            OnPropertyChanged(propertyName);
+            return true;
+        }
+
+        private void OnPropertyChanged([CallerMemberName] string propertyName = null) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

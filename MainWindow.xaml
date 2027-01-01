@@ -7,33 +7,74 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:CalendarWinUI3.Models"
+    xmlns:utils="using:CalendarWinUI3.Models.Utils"
+    xmlns:converter="using:CalendarWinUI3.Views.Converter"
     mc:Ignorable="d">
 
     <Grid>
+        <Grid.Resources>
+            <converter:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+            <DataTemplate x:Key="SearchSuggestionTemplate">
+                <Grid Padding="0,4" ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="{Binding Glyph}" FontSize="14"
+                              VerticalAlignment="Center"
+                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding Subtitle}" FontSize="11"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding HasSubtitle, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    </StackPanel>
+                    <Border Grid.Column="2" VerticalAlignment="Center" Padding="6,2" CornerRadius="4"
+                            Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                            Visibility="{Binding HasCategory, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock Text="{Binding CategoryLabel}" FontSize="10"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    </Border>
+                </Grid>
+            </DataTemplate>
+        </Grid.Resources>
+
         <Grid x:Name="AppTitleBar"
-              Height="32" Margin="48,0,0,0"
+              Height="44" Margin="48,0,138,0"
               VerticalAlignment="Top"
+              Background="Transparent"
               Canvas.ZIndex="1">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                <Image Source="Assets/StoreLogo.png" 
-                       Width="16" Height="16" 
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0" Spacing="10">
+                <Image Source="Assets/StoreLogo.png"
+                       Width="16" Height="16"
                        Stretch="Uniform"/>
-                <TextBlock Text="FluentCalendar" 
-                           VerticalAlignment="Center" 
-                           Margin="12,0,0,0" 
+                <TextBlock Text="FluentCalendar"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
                            Style="{StaticResource CaptionTextBlockStyle}"/>
             </StackPanel>
         </Grid>
+
         <NavigationView x:Name="navigationView"
+                 DisplayModeChanged="navigationView_DisplayModeChanged"
                  ItemInvoked="navigationView_ItemInvoked"
                  SelectionChanged="navigationView_SelectionChanged"
                  BackRequested="navigationView_BackRequested"
                  IsBackButtonVisible="Visible">
             <NavigationView.AutoSuggestBox>
-                <AutoSuggestBox/>
+                <AutoSuggestBox x:Name="NavSearchBox"
+                                x:Uid="MainWindow_SearchBox"
+                                QueryIcon="Find"
+                                ItemTemplate="{StaticResource SearchSuggestionTemplate}"
+                                TextChanged="NavSearchBox_TextChanged"
+                                SuggestionChosen="NavSearchBox_SuggestionChosen"
+                                QuerySubmitted="NavSearchBox_QuerySubmitted"/>
             </NavigationView.AutoSuggestBox>
             <NavigationView.MenuItems>
-                <NavigationViewItem x:Uid="NavigationViewItem_Calendar"  Icon="Calendar" Tag="Calendar" IsSelected="True">
+                <NavigationViewItem x:Uid="NavigationViewItem_Calendar" Icon="Calendar" Tag="Calendar" IsSelected="True">
                     <TextBlock x:Uid="MainWindow_CalendarItem"/>
                 </NavigationViewItem>
                 <NavigationViewItemSeparator/>
@@ -52,4 +93,3 @@
         </NavigationView>
     </Grid>
 </Window>
-    

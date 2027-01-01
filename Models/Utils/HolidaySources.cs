@@ -13,12 +13,12 @@ using System.Threading.Tasks;
 namespace CalendarWinUI3.Models.Utils
 {
     /// <summary>
-    /// 各地区节假日数据源。所有数据源都会被转换成统一的 <see cref="HolidayData"/>。
+    /// 各地区节假日数据源，附带中国大陆 2025-2027 离线兜底数据。
     /// <list type="bullet">
     /// <item>中国大陆：NateScarlet/holiday-cn（依据国务院放假通知整理，含调休上班日）</item>
-    /// <item>香港：香港政府 1823 公众假期 iCal</item>
-    /// <item>澳门：澳门特区政府入口网站公众假期 iCal</item>
-    /// <item>台湾：ruyut/TaiwanCalendar（依据行政院人事行政总处办公日历表整理，含补行上班日）</item>
+    /// <item>香港特别行政区：香港政府 1823 公众假期 iCal</item>
+    /// <item>澳门特别行政区：澳门特区政府入口网站公众假期 iCal</item>
+    /// <item>台湾、澎湖、金门、马祖：ruyut/TaiwanCalendar（依据行政院人事行政总处办公日历表整理，含补行上班日）</item>
     /// </list>
     /// </summary>
     internal static class HolidaySources
@@ -28,7 +28,7 @@ namespace CalendarWinUI3.Models.Utils
         private static HttpClient CreateClient()
         {
             var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("FluentCalendar/2.0 (+https://github.com/HappyMax0/FluentCalendar)");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("FluentCalendar/2.1 (+https://github.com/HappyMax0/FluentCalendar)");
             return client;
         }
 
@@ -46,6 +46,148 @@ namespace CalendarWinUI3.Models.Utils
                 _ => FetchChinaAsync(year),
             };
         }
+
+        /// <summary>
+        /// 下载文本内容（用于外部 .ics 日历订阅同步）。
+        /// </summary>
+        public static Task<string?> DownloadTextAsync(string url, CancellationToken token = default)
+        {
+            return DownloadAsync(url, token);
+        }
+
+        #region 离线兜底数据（中国大陆 2025-2027）
+
+        public static HolidayData? GetOfflineFallback(HolidayRegion region, int year)
+        {
+            if (region != HolidayRegion.China) return null;
+
+            return year switch
+            {
+                2025 => BuildData(2025, new (string Name, string Date, bool IsOff)[]
+                {
+                    ("元旦", "2025-01-01", true),
+                    ("春节", "2025-01-26", false),
+                    ("春节", "2025-01-28", true),
+                    ("春节", "2025-01-29", true),
+                    ("春节", "2025-01-30", true),
+                    ("春节", "2025-01-31", true),
+                    ("春节", "2025-02-01", true),
+                    ("春节", "2025-02-02", true),
+                    ("春节", "2025-02-03", true),
+                    ("春节", "2025-02-04", true),
+                    ("春节", "2025-02-08", false),
+                    ("清明节", "2025-04-04", true),
+                    ("清明节", "2025-04-05", true),
+                    ("清明节", "2025-04-06", true),
+                    ("劳动节", "2025-04-27", false),
+                    ("劳动节", "2025-05-01", true),
+                    ("劳动节", "2025-05-02", true),
+                    ("劳动节", "2025-05-03", true),
+                    ("劳动节", "2025-05-04", true),
+                    ("劳动节", "2025-05-05", true),
+                    ("端午节", "2025-05-31", true),
+                    ("端午节", "2025-06-01", true),
+                    ("端午节", "2025-06-02", true),
+                    ("国庆节、中秋节", "2025-09-28", false),
+                    ("国庆节、中秋节", "2025-10-01", true),
+                    ("国庆节、中秋节", "2025-10-02", true),
+                    ("国庆节、中秋节", "2025-10-03", true),
+                    ("国庆节、中秋节", "2025-10-04", true),
+                    ("国庆节、中秋节", "2025-10-05", true),
+                    ("国庆节、中秋节", "2025-10-06", true),
+                    ("国庆节、中秋节", "2025-10-07", true),
+                    ("国庆节、中秋节", "2025-10-08", true),
+                    ("国庆节、中秋节", "2025-10-11", false),
+                }),
+                2026 => BuildData(2026, new (string Name, string Date, bool IsOff)[]
+                {
+                    ("元旦", "2026-01-01", true),
+                    ("元旦", "2026-01-02", true),
+                    ("元旦", "2026-01-03", true),
+                    ("元旦", "2026-01-04", false),
+                    ("春节", "2026-02-14", false),
+                    ("春节", "2026-02-15", true),
+                    ("春节", "2026-02-16", true),
+                    ("春节", "2026-02-17", true),
+                    ("春节", "2026-02-18", true),
+                    ("春节", "2026-02-19", true),
+                    ("春节", "2026-02-20", true),
+                    ("春节", "2026-02-21", true),
+                    ("春节", "2026-02-22", true),
+                    ("春节", "2026-02-23", true),
+                    ("春节", "2026-02-28", false),
+                    ("清明节", "2026-04-04", true),
+                    ("清明节", "2026-04-05", true),
+                    ("清明节", "2026-04-06", true),
+                    ("劳动节", "2026-05-01", true),
+                    ("劳动节", "2026-05-02", true),
+                    ("劳动节", "2026-05-03", true),
+                    ("劳动节", "2026-05-04", true),
+                    ("劳动节", "2026-05-05", true),
+                    ("劳动节", "2026-05-09", false),
+                    ("端午节", "2026-06-19", true),
+                    ("端午节", "2026-06-20", true),
+                    ("端午节", "2026-06-21", true),
+                    ("中秋节", "2026-09-25", true),
+                    ("中秋节", "2026-09-26", true),
+                    ("中秋节", "2026-09-27", true),
+                    ("国庆节", "2026-09-20", false),
+                    ("国庆节", "2026-10-01", true),
+                    ("国庆节", "2026-10-02", true),
+                    ("国庆节", "2026-10-03", true),
+                    ("国庆节", "2026-10-04", true),
+                    ("国庆节", "2026-10-05", true),
+                    ("国庆节", "2026-10-06", true),
+                    ("国庆节", "2026-10-07", true),
+                    ("国庆节", "2026-10-10", false),
+                }),
+                2027 => BuildData(2027, new (string Name, string Date, bool IsOff)[]
+                {
+                    ("元旦", "2027-01-01", true),
+                    ("元旦", "2027-01-02", true),
+                    ("元旦", "2027-01-03", true),
+                    ("春节", "2027-02-05", true),
+                    ("春节", "2027-02-06", true),
+                    ("春节", "2027-02-07", true),
+                    ("春节", "2027-02-08", true),
+                    ("春节", "2027-02-09", true),
+                    ("春节", "2027-02-10", true),
+                    ("春节", "2027-02-11", true),
+                    ("清明节", "2027-04-04", true),
+                    ("清明节", "2027-04-05", true),
+                    ("劳动节", "2027-05-01", true),
+                    ("劳动节", "2027-05-02", true),
+                    ("劳动节", "2027-05-03", true),
+                    ("端午节", "2027-06-09", true),
+                    ("中秋节", "2027-09-15", true),
+                    ("国庆节", "2027-10-01", true),
+                    ("国庆节", "2027-10-02", true),
+                    ("国庆节", "2027-10-03", true),
+                    ("国庆节", "2027-10-04", true),
+                    ("国庆节", "2027-10-05", true),
+                    ("国庆节", "2027-10-06", true),
+                    ("国庆节", "2027-10-07", true),
+                }),
+                _ => null,
+            };
+        }
+
+        private static HolidayData BuildData(int year, (string Name, string Date, bool IsOff)[] entries)
+        {
+            return new HolidayData
+            {
+                Year = year,
+                Papers = new List<string>(),
+                Days = entries.Select(e => new HolidayDay
+                {
+                    Name = e.Name,
+                    Date = DateTime.ParseExact(e.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    IsOffDay = e.IsOff,
+                }).ToList(),
+            };
+        }
+
+        #endregion
 
         #region 中国大陆
 

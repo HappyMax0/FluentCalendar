@@ -6,30 +6,75 @@
     xmlns:local="using:CalendarWinUI3.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:models="using:CalendarWinUI3.Models" xmlns:converter="using:CalendarWinUI3.Views.Converter"
+    xmlns:models="using:CalendarWinUI3.Models"
+    xmlns:converter="using:CalendarWinUI3.Views.Converter"
+    xmlns:helpers="using:CalendarWinUI3.Views.Helpers"
     mc:Ignorable="d">
     <Page.Resources>
         <converter:DateConverter x:Key="DateConverter"/>
         <converter:IntToVisibilityConverter x:Key="IntToVisibilityConverter"/>
+        <converter:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+
         <DataTemplate x:Key="solarTermsLVDT" x:DataType="models:SolarTermDay">
-            <Grid Margin="5">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="auto"/>
-                    <ColumnDefinition Width="auto"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="{x:Bind Name}" FontSize="24" Margin="10,0"/>
-                <TextBlock Grid.Column="1" Text="{x:Bind Date, Converter={StaticResource DateConverter}}" FontSize="20"
-                           Margin="10,0" VerticalAlignment="Center"/>
-            </Grid>
+            <Border Margin="0,4" Padding="14,12" CornerRadius="8"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 季节色彩圆形徽章 -->
+                    <Border Width="40" Height="40" CornerRadius="20"
+                            Background="{x:Bind SeasonSoftBrush}">
+                        <TextBlock Text="{x:Bind SeasonLabel}"
+                                   FontSize="16" FontWeight="Bold"
+                                   Foreground="{x:Bind SeasonAccentBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <!-- 节气名 + 下个节气标签 + 完整公历日期 -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{x:Bind Name}" FontSize="17" FontWeight="SemiBold"/>
+                            <Border Padding="8,2" CornerRadius="10" VerticalAlignment="Center"
+                                    Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                    Visibility="{x:Bind IsUpcoming, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock x:Uid="SolarTerm_Upcoming" Text="下个节气"
+                                           FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{x:Bind FormattedDate}" FontSize="13"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+
+                    <!-- 右侧月/日 -->
+                    <TextBlock Grid.Column="2" Text="{x:Bind ShortDateText}"
+                               FontSize="16" FontWeight="SemiBold"
+                               Foreground="{x:Bind SeasonAccentBrush}"
+                               VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
         </DataTemplate>
     </Page.Resources>
+
     <Grid Margin="0,48,0,0">
         <Grid.RowDefinitions>
-            <RowDefinition Height="auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <StackPanel Orientation="Horizontal" Margin="24,0" Spacing="24" VerticalAlignment="Bottom">
-            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+
+        <!-- 顶部年份选择器（仅年份 + 快捷前后年 + 台湾、澎湖、金门、马祖民国纪年）与地区切换 -->
+        <StackPanel Orientation="Horizontal" Margin="24,0" Spacing="20" VerticalAlignment="Bottom">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                <Button x:Name="prevYearBtn" Height="32" Width="32" Padding="0"
+                        VerticalAlignment="Bottom" Click="prevYearBtn_Click">
+                    <FontIcon Glyph="&#xE76B;" FontSize="12"/>
+                </Button>
                 <DatePicker x:Uid="Holiday_DatePicker" x:Name="datePicker"
                             DayVisible="False" MonthVisible="False"
                             DateChanged="datePicker_DateChanged">
@@ -37,6 +82,10 @@
                         <x:Double x:Key="DatePickerThemeMinWidth">120</x:Double>
                     </DatePicker.Resources>
                 </DatePicker>
+                <Button x:Name="nextYearBtn" Height="32" Width="32" Padding="0"
+                        VerticalAlignment="Bottom" Click="nextYearBtn_Click">
+                    <FontIcon Glyph="&#xE76C;" FontSize="12"/>
+                </Button>
                 <Border x:Name="rocYearBadge"
                         Visibility="Collapsed"
                         VerticalAlignment="Bottom"
@@ -52,7 +101,8 @@
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                 </Border>
             </StackPanel>
-            <ComboBox x:Uid="Holiday_RegionComboBox" x:Name="regionComboBox" MinWidth="160" SelectionChanged="regionComboBox_SelectionChanged">
+
+            <ComboBox x:Uid="Holiday_RegionComboBox" x:Name="regionComboBox" MinWidth="180" SelectionChanged="regionComboBox_SelectionChanged">
                 <ComboBoxItem x:Uid="Holiday_Region_China" Tag="CN"/>
                 <ComboBoxItem x:Uid="Holiday_Region_HongKong" Tag="HK"/>
                 <ComboBoxItem x:Uid="Holiday_Region_Macau" Tag="MO"/>
@@ -60,30 +110,135 @@
             </ComboBox>
         </StackPanel>
 
-        <Pivot Grid.Row="1" Margin="12,12,0,0">
+        <Pivot Grid.Row="1" Margin="12,12,12,0">
             <PivotItem x:Uid="Holiday_Header_Holidays" Header="Holidays">
-                <TreeView x:Name="holidayTreeView" >
-                    <TreeView.ItemTemplate>
-                        <DataTemplate x:DataType="models:Holiday">
-                            <StackPanel>
-                                <TextBlock Text="{x:Bind Name}" FontSize="24"/>
-                                <TextBlock x:Uid="Holiday_Holidays" Foreground="Green" FontSize="18" Margin="0,5"/>
-                                <TreeView ItemsSource="{x:Bind Holidays}" FontSize="20"/>
-                                <TextBlock x:Uid="Holiday_Workingdays" Foreground="Red" FontSize="18" Margin="0,5"
-                                           Visibility="{x:Bind WorkdayCount, Converter={StaticResource IntToVisibilityConverter}}"/>
-                                <TreeView ItemsSource="{x:Bind Workdays}" FontSize="20"/>
+                <ScrollViewer Padding="12,8,12,24">
+                    <StackPanel Spacing="12" MaxWidth="920" HorizontalAlignment="Stretch">
+                        <!-- 加载提示 -->
+                        <Border x:Name="loadingCard" Visibility="Collapsed"
+                                Padding="20" CornerRadius="8"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+                                <ProgressRing IsActive="True" Width="20" Height="20"/>
+                                <TextBlock x:Uid="Holiday_Loading" Text="正在获取节假日数据…" VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                             </StackPanel>
-                        </DataTemplate>
-                    </TreeView.ItemTemplate>
-                </TreeView>
+                        </Border>
+
+                        <!-- 空状态提示 -->
+                        <Border x:Name="emptyCard" Visibility="Collapsed"
+                                Padding="24" CornerRadius="8"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <TextBlock x:Name="emptyText" HorizontalAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </Border>
+
+                        <!-- 节假日卡片列表 -->
+                        <ItemsControl x:Name="holidayItemsControl">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:Holiday">
+                                    <Border Margin="0,0,0,10" Padding="18,14" CornerRadius="8"
+                                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1">
+                                        <StackPanel Spacing="10">
+                                            <!-- 节日名称 + 倒计时胶囊 -->
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{x:Bind Name}" FontSize="20" FontWeight="SemiBold"
+                                                           VerticalAlignment="Center"/>
+                                                <Border Grid.Column="1" Padding="10,4" CornerRadius="12"
+                                                        VerticalAlignment="Center"
+                                                        Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                                        Visibility="{x:Bind HasCountdown, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                    <TextBlock Text="{x:Bind CountdownText}" FontSize="12" FontWeight="SemiBold"
+                                                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- 放假日期 -->
+                                            <StackPanel Spacing="6"
+                                                        Visibility="{x:Bind HolidayCount, Converter={StaticResource IntToVisibilityConverter}}">
+                                                <TextBlock Text="{x:Bind OffDaysHeader}" Foreground="#16A34A"
+                                                           FontSize="13" FontWeight="SemiBold"/>
+                                                <ItemsControl ItemsSource="{x:Bind Holidays}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <helpers:WrapPanel HorizontalSpacing="8" VerticalSpacing="8"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:HolidayDateItem">
+                                                            <Button Content="{x:Bind DisplayText}"
+                                                                    Tag="{x:Bind Date}"
+                                                                    Click="HolidayDateChip_Click"
+                                                                    Padding="10,4" FontSize="13"
+                                                                    CornerRadius="6"
+                                                                    Background="#2016A34A"
+                                                                    BorderBrush="#4D16A34A"
+                                                                    Foreground="#16A34A"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+
+                                            <!-- 补班日期 -->
+                                            <StackPanel Spacing="6"
+                                                        Visibility="{x:Bind WorkdayCount, Converter={StaticResource IntToVisibilityConverter}}">
+                                                <TextBlock Text="{x:Bind WorkDaysHeader}" Foreground="#DC2626"
+                                                           FontSize="13" FontWeight="SemiBold"/>
+                                                <ItemsControl ItemsSource="{x:Bind Workdays}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <helpers:WrapPanel HorizontalSpacing="8" VerticalSpacing="8"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:HolidayDateItem">
+                                                            <Button Content="{x:Bind DisplayText}"
+                                                                    Tag="{x:Bind Date}"
+                                                                    Click="HolidayDateChip_Click"
+                                                                    Padding="10,4" FontSize="13"
+                                                                    CornerRadius="6"
+                                                                    Background="#20DC2626"
+                                                                    BorderBrush="#4DDC2626"
+                                                                    Foreground="#DC2626"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
             </PivotItem>
-            <PivotItem x:Uid="Holiday_Header_SolarTerms"  Header="SolarTerms">
-                <ListView x:Name="solarTermsLV" ItemTemplate="{StaticResource solarTermsLVDT}">
-                    
+
+            <PivotItem x:Uid="Holiday_Header_SolarTerms" Header="SolarTerms">
+                <ListView x:Name="solarTermsLV"
+                          ItemTemplate="{StaticResource solarTermsLVDT}"
+                          IsItemClickEnabled="True"
+                          SelectionMode="None"
+                          ItemClick="solarTermsLV_ItemClick"
+                          Padding="8,8,8,24"
+                          MaxWidth="920" HorizontalAlignment="Stretch">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Padding" Value="4,0"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
                 </ListView>
             </PivotItem>
         </Pivot>
-
-        
     </Grid>
 </Page>

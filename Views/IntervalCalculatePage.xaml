@@ -6,49 +6,148 @@
     xmlns:local="using:CalendarWinUI3.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:helpers="using:CalendarWinUI3.Views.Helpers"
     mc:Ignorable="d">
 
-    <Grid Margin="24">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="auto"/>
-            <RowDefinition Height="auto"/>
-            <RowDefinition Height="auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="24" Spacing="12" VerticalAlignment="Bottom">
-            <DatePicker x:Uid="Interval_DatePicker1" x:Name="datePicker1" DateChanged="datePicker1_DateChanged" />
-            <Border x:Name="rocYearBadge1"
-                    Visibility="Collapsed"
-                    VerticalAlignment="Bottom"
-                    Height="32"
-                    Padding="12,0"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1">
-                <TextBlock x:Name="rocYearText1"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource BodyTextBlockStyle}"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-            </Border>
-        </StackPanel>
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="24" Spacing="12" VerticalAlignment="Bottom">
-            <DatePicker x:Uid="Interval_DatePicker2" x:Name="datePicker2" DateChanged="datePicker2_DateChanged" />
-            <Border x:Name="rocYearBadge2"
-                    Visibility="Collapsed"
-                    VerticalAlignment="Bottom"
-                    Height="32"
-                    Padding="12,0"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1">
-                <TextBlock x:Name="rocYearText2"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource BodyTextBlockStyle}"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-            </Border>
-        </StackPanel>
-        <Button x:Uid="Interval_Calculate" Grid.Row="2" x:Name="CalculateBtn" Margin="24" Click="CalculateBtn_Click" />
+    <Grid Margin="24,48,24,24">
+        <Pivot MaxWidth="760" HorizontalAlignment="Stretch">
+            <!-- 1. 两日期相隔天数 -->
+            <PivotItem x:Uid="Interval_Mode_Between" Header="日期间隔">
+                <ScrollViewer Padding="4,16,4,24">
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="8" Padding="24">
+                        <StackPanel Spacing="16">
+                            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                                <DatePicker x:Uid="Interval_DatePicker1" x:Name="datePicker1" DateChanged="datePicker1_DateChanged"/>
+                                <Border x:Name="rocYearBadge1"
+                                        Visibility="Collapsed"
+                                        VerticalAlignment="Bottom"
+                                        Height="32"
+                                        Padding="12,0"
+                                        CornerRadius="{StaticResource ControlCornerRadius}"
+                                        Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1">
+                                    <TextBlock x:Name="rocYearText1"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource BodyTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </Border>
+                            </StackPanel>
+
+                            <Button x:Name="SwapBtn" Click="SwapBtn_Click" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE8AB;" FontSize="14"/>
+                                    <TextBlock x:Uid="Interval_Swap" Text="互换"/>
+                                </StackPanel>
+                            </Button>
+
+                            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                                <DatePicker x:Uid="Interval_DatePicker2" x:Name="datePicker2" DateChanged="datePicker2_DateChanged"/>
+                                <Border x:Name="rocYearBadge2"
+                                        Visibility="Collapsed"
+                                        VerticalAlignment="Bottom"
+                                        Height="32"
+                                        Padding="12,0"
+                                        CornerRadius="{StaticResource ControlCornerRadius}"
+                                        Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1">
+                                    <TextBlock x:Name="rocYearText2"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource BodyTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- 实时计算结果卡片 -->
+                            <Border Margin="0,8,0,0" Padding="20,18" CornerRadius="8"
+                                    Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                <StackPanel HorizontalAlignment="Center" Spacing="6">
+                                    <TextBlock x:Uid="Interval_ResultHeader" Text="相距" FontSize="13"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock x:Name="intervalResultText" FontSize="34" FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                                    <TextBlock x:Name="intervalBreakdownText" FontSize="13"
+                                               HorizontalAlignment="Center" TextWrapping="WrapWholeWords"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </PivotItem>
+
+            <!-- 2. 前后推算 N 天 -->
+            <PivotItem x:Uid="Interval_Mode_Offset" Header="日期推算">
+                <ScrollViewer Padding="4,16,4,24">
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="8" Padding="24">
+                        <StackPanel Spacing="16">
+                            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                                <DatePicker x:Uid="Interval_OffsetBase" x:Name="offsetBasePicker" DateChanged="offsetBasePicker_DateChanged"/>
+                                <Border x:Name="offsetRocYearBadge"
+                                        Visibility="Collapsed"
+                                        VerticalAlignment="Bottom"
+                                        Height="32"
+                                        Padding="12,0"
+                                        CornerRadius="{StaticResource ControlCornerRadius}"
+                                        Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1">
+                                    <TextBlock x:Name="offsetRocYearText"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource BodyTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </Border>
+                            </StackPanel>
+
+                            <NumberBox x:Uid="Interval_OffsetDays" x:Name="offsetDaysBox"
+                                       Value="100" Minimum="-36500" Maximum="36500"
+                                       SpinButtonPlacementMode="Inline"
+                                       MaxWidth="320" HorizontalAlignment="Left"
+                                       ValueChanged="offsetDaysBox_ValueChanged"/>
+
+                            <helpers:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
+                                <Button Content="-30" Tag="-30" Click="OffsetPreset_Click"/>
+                                <Button Content="-7" Tag="-7" Click="OffsetPreset_Click"/>
+                                <Button Content="+7" Tag="7" Click="OffsetPreset_Click"/>
+                                <Button Content="+30" Tag="30" Click="OffsetPreset_Click"/>
+                                <Button Content="+100" Tag="100" Click="OffsetPreset_Click"/>
+                                <Button Content="+365" Tag="365" Click="OffsetPreset_Click"/>
+                            </helpers:WrapPanel>
+
+                            <!-- 实时推算结果卡片 -->
+                            <Border Margin="0,8,0,0" Padding="20,18" CornerRadius="8"
+                                    Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                <StackPanel HorizontalAlignment="Center" Spacing="8">
+                                    <TextBlock x:Uid="Interval_OffsetResultHeader" Text="推算结果" FontSize="13"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock x:Name="offsetResultDateText" FontSize="24" FontWeight="Bold"
+                                               HorizontalAlignment="Center" TextWrapping="WrapWholeWords"
+                                               TextAlignment="Center"
+                                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                                    <TextBlock x:Name="offsetResultLunarText" FontSize="14"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    <Button x:Name="JumpOffsetCalendarBtn" HorizontalAlignment="Center"
+                                            Margin="0,4,0,0" Click="JumpOffsetCalendarBtn_Click">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <FontIcon Glyph="&#xE787;" FontSize="14"/>
+                                            <TextBlock x:Uid="Conversion_JumpCalendar" Text="在日历中查看"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </PivotItem>
+        </Pivot>
     </Grid>
 </Page>

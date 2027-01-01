@@ -58,6 +58,19 @@ namespace CalendarWinUI3.Views
             NavView_Navigate(typeof(OldAlmanac));
         }
 
+        protected override void OnNavigatedTo(NavigationEventArgs e)
+        {
+            base.OnNavigatedTo(e);
+
+            if (e.Parameter is DateTime targetDate)
+            {
+                ViewModel.IsUpdatingDateFromCode = true;
+                ViewModel.SelectedDay = new DateTimeOffset(targetDate.Year, targetDate.Month, targetDate.Day, 0, 0, 0, DateTimeOffset.Now.Offset);
+                ViewModel.IsUpdatingDateFromCode = false;
+                _ = HolidayProvider.GetHolidayData(targetDate.Year);
+            }
+        }
+
         private void OldAlmanacPage_Unloaded(object sender, RoutedEventArgs e)
         {
             HolidayProvider.Changed -= OnHolidayChanged;
