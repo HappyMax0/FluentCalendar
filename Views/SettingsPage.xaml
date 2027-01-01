@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="CalendarWinUI3.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -29,7 +29,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <TextBlock
+        <TextBlock x:Uid="Settings_Header"
          x:Name="PageHeader"
          Margin="36,48,36,0"
          Style="{StaticResource TitleTextBlockStyle}"
@@ -37,7 +37,7 @@
         <ScrollViewer
          x:Name="contentSV"
          Grid.Row="1"
-         Padding="36,0,36,0"
+         Padding="36,0,36,36"
          IsTabStop="False"
          UseSystemFocusVisuals="False"
          VerticalScrollBarVisibility="Auto"
@@ -47,44 +47,120 @@
                     <EntranceThemeTransition FromVerticalOffset="50" />
                     <RepositionThemeTransition IsStaggeringEnabled="False" />
                 </StackPanel.ChildrenTransitions>
-                <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="Appearance" />
-                <toolkit:SettingsCard Description="Select which app theme to display" Header="App theme">
+                <TextBlock x:Uid="Settings_Appearance" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="Appearance" />
+                <toolkit:SettingsCard x:Uid="SettingsCard_Theme">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE790;" />
                     </toolkit:SettingsCard.HeaderIcon>
                     <ComboBox x:Name="themeMode" AutomationProperties.AutomationId="themeModeComboBox" SelectionChanged="themeMode_SelectionChanged">
-                        <ComboBoxItem Content="Light" Tag="Light" />
-                        <ComboBoxItem Content="Dark" Tag="Dark" />
-                        <ComboBoxItem Content="Use system setting" Tag="Default" />
+                        <ComboBoxItem x:Uid="SettingsCard_Theme_Light" Content="Light" Tag="Light" />
+                        <ComboBoxItem x:Uid="SettingsCard_Theme_Dark" Content="Dark" Tag="Dark" />
+                        <ComboBoxItem x:Uid="SettingsCard_Theme_Default" Content="Use system setting" Tag="Default" />
                     </ComboBox>
                 </toolkit:SettingsCard>
-                <toolkit:SettingsCard Description="Show clock seconds" Header="Clock seconds">
+                <toolkit:SettingsCard x:Uid="SettingsCard_Language">
+                    <toolkit:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xF2B7;" />
+                    </toolkit:SettingsCard.HeaderIcon>
+                    <ComboBox x:Name="displayLang" SelectionChanged="displayLang_SelectionChanged">
+                        <ComboBoxItem x:Uid="SettingsCard_Language_Auto" Tag="auto"/>
+                        <ComboBoxItem Tag="en-US" Content="English"/>
+                        <ComboBoxItem Tag="zh-CN" Content="简体中文"/>
+                        <ComboBoxItem Tag="zh-TW" Content="繁體中文"/>
+                    </ComboBox>
+                </toolkit:SettingsCard>
+                <toolkit:SettingsCard x:Uid="SettingsCard_ShowSeconds">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xED5A;" />
                     </toolkit:SettingsCard.HeaderIcon>
                     <ToggleSwitch x:Name="ShowClockSeconedSwitch" Toggled="ShowClockSeconedSwitch_Toggled"/>
                 </toolkit:SettingsCard>
 
-                <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="Calendar" />
-                <toolkit:SettingsCard Description="Select the start day of the week" Header="FirstDay">
+                <TextBlock x:Uid="SettingsCard_Calendar" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                <toolkit:SettingsCard x:Uid="SettingsCard_Calendar_Header_FirstDay">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xF763;" />
                     </toolkit:SettingsCard.HeaderIcon>
                     <ComboBox AutomationProperties.AutomationId="firstDayComboBox" x:Name="firstDayComboBox" SelectionChanged="firstDayComboBox_SelectionChanged">
-                        <ComboBoxItem Content="Monday" Tag="Monday" />
-                        <ComboBoxItem Content="Sunday" Tag="Sunday" />
+                        <ComboBoxItem x:Uid="SettingsCard_Calendar_FirstDay_Monday" Tag="Monday" />
+                        <ComboBoxItem x:Uid="SettingsCard_Calendar_FirstDay_Sunday" Tag="Sunday" />
                     </ComboBox>
                 </toolkit:SettingsCard>
-                <toolkit:SettingsCard Description="Show the count of week" Header="Week Count">
+                <toolkit:SettingsCard x:Uid="SettingsCard_Calendar_Header_WeekCount">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xEA89;" />
                     </toolkit:SettingsCard.HeaderIcon>
                     <ToggleSwitch x:Name="ShowWeekNoSwitch" Toggled="ShowWeekNoSwitch_Toggled" />
                 </toolkit:SettingsCard>
 
+                <toolkit:SettingsCard x:Uid="SettingsCard_HolidayRegion">
+                    <toolkit:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE774;" />
+                    </toolkit:SettingsCard.HeaderIcon>
+                    <ComboBox x:Name="holidayRegionComboBox" MinWidth="160" SelectionChanged="holidayRegionComboBox_SelectionChanged">
+                        <ComboBoxItem x:Uid="Holiday_Region_China" Tag="CN" />
+                        <ComboBoxItem x:Uid="Holiday_Region_HongKong" Tag="HK" />
+                        <ComboBoxItem x:Uid="Holiday_Region_Macau" Tag="MO" />
+                        <ComboBoxItem x:Uid="Holiday_Region_Taiwan" Tag="TW" />
+                    </ComboBox>
+                </toolkit:SettingsCard>
 
-                <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="About" />
-                <toolkit:SettingsExpander Description="© 2025 HappyMax. All rights reserved." Header="FluentCalendar">
+                <TextBlock x:Uid="SettingsCard_Accounts" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                <toolkit:SettingsExpander x:Uid="SettingsCard_Account_Microsoft" x:Name="microsoftExpander">
+                    <toolkit:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE77B;" />
+                    </toolkit:SettingsExpander.HeaderIcon>
+                    <Button x:Name="microsoftConnectBtn" Click="microsoftConnectBtn_Click" />
+                    <toolkit:SettingsExpander.Items>
+                        <toolkit:SettingsCard x:Uid="SettingsCard_Account_ClientId">
+                            <TextBox x:Name="microsoftClientIdBox" Width="320" TextChanged="microsoftClientIdBox_TextChanged" />
+                        </toolkit:SettingsCard>
+                    </toolkit:SettingsExpander.Items>
+                </toolkit:SettingsExpander>
+                <toolkit:SettingsExpander x:Uid="SettingsCard_Account_Google" x:Name="googleExpander">
+                    <toolkit:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE77B;" />
+                    </toolkit:SettingsExpander.HeaderIcon>
+                    <Button x:Name="googleConnectBtn" Click="googleConnectBtn_Click" />
+                    <toolkit:SettingsExpander.Items>
+                        <toolkit:SettingsCard x:Uid="SettingsCard_Account_ClientId">
+                            <TextBox x:Name="googleClientIdBox" Width="320" TextChanged="googleClientIdBox_TextChanged" />
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard x:Uid="SettingsCard_Account_ClientSecret">
+                            <PasswordBox x:Name="googleClientSecretBox" Width="320" PasswordChanged="googleClientSecretBox_PasswordChanged" />
+                        </toolkit:SettingsCard>
+                    </toolkit:SettingsExpander.Items>
+                </toolkit:SettingsExpander>
+                <toolkit:SettingsExpander x:Uid="SettingsCard_IcsSubscriptions" x:Name="icsExpander">
+                    <toolkit:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE71B;" />
+                    </toolkit:SettingsExpander.HeaderIcon>
+                    <Button x:Uid="SettingsCard_Ics_AddBtn" x:Name="addIcsBtn" Click="addIcsBtn_Click" />
+                    <toolkit:SettingsExpander.Items>
+                        <toolkit:SettingsCard HorizontalContentAlignment="Stretch" ContentAlignment="Vertical">
+                            <StackPanel x:Name="icsSubscriptionsPanel" Spacing="8" />
+                        </toolkit:SettingsCard>
+                    </toolkit:SettingsExpander.Items>
+                </toolkit:SettingsExpander>
+                <toolkit:SettingsCard x:Uid="SettingsCard_Sync" x:Name="syncCard">
+                    <toolkit:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE895;" />
+                    </toolkit:SettingsCard.HeaderIcon>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <ProgressRing x:Name="syncRing" Width="20" Height="20" IsActive="False" />
+                        <Button x:Uid="SettingsCard_Sync_Btn" x:Name="syncBtn" Click="syncBtn_Click" />
+                    </StackPanel>
+                </toolkit:SettingsCard>
+                <TextBlock x:Uid="SettingsCard_Data" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                <toolkit:SettingsCard x:Uid="SettingsCard_Data_Reset" x:Name="resetHolidayCard">
+                    <toolkit:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE75C;" />
+                    </toolkit:SettingsCard.HeaderIcon>
+                    <Button x:Uid="SettingsCard_Data_Btn_Reset" x:Name="ResetHolidayDataBtn" Click="ResetHolidayDataBtn_Click"/>
+                </toolkit:SettingsCard>
+
+                <TextBlock x:Uid="SettingsCard_About" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                <toolkit:SettingsExpander Description="© 2026 HappyMax. All rights reserved." Header="FluentCalendar">
                     <toolkit:SettingsExpander.HeaderIcon>
                         <BitmapIcon ShowAsMonochrome="False" UriSource="/Assets/Tiles/SmallTile-sdk.png" />
                     </toolkit:SettingsExpander.HeaderIcon>
@@ -93,29 +169,32 @@
            IsTextSelectionEnabled="True"
            Text="{x:Bind Version}" />
                     <toolkit:SettingsExpander.Items>
-                        <toolkit:SettingsCard Header="To clone this repository">
+                        <toolkit:SettingsCard x:Uid="SettingsCard_CloneRepository">
                             <TextBlock
                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                    IsTextSelectionEnabled="True"
                    Text="git clone https://github.com/HappyMax0/FluentCalendar.git" />
                         </toolkit:SettingsCard>
-                        <toolkit:SettingsCard
+                        <toolkit:SettingsCard x:Uid="SettingsCard_BugRequest"
                x:Name="bugRequestCard"
                Click="bugRequestCard_Click"
-               Header="File a bug or request new sample"
                IsClickEnabled="True">
                             <toolkit:SettingsCard.ActionIcon>
                                 <FontIcon Glyph="&#xE8A7;" />
                             </toolkit:SettingsCard.ActionIcon>
                         </toolkit:SettingsCard>
-                        <toolkit:SettingsCard
+                        <toolkit:SettingsCard x:Uid="SettingsCard_Dependencies"
                HorizontalContentAlignment="Left"
-               ContentAlignment="Vertical"
-               Header="Dependencies &amp; references">
+               ContentAlignment="Vertical">
                             <StackPanel Margin="-12,0,0,0" Orientation="Vertical">
                                 <HyperlinkButton Content="WindowsAppSDK" NavigateUri="https://github.com/microsoft/windowsappsdk" />
                                 <HyperlinkButton Content="Windows Community Toolkit" NavigateUri="https://github.com/CommunityToolkit/Windows" />
+                                <HyperlinkButton Content="tyme4net" NavigateUri="https://6tail.cn/tyme.html" />
                                 <HyperlinkButton Content="ical.net" NavigateUri="https://github.com/ical-org/ical.net" />
+                                <HyperlinkButton Content="NateScarlet/holiday-cn" NavigateUri="https://github.com/NateScarlet/holiday-cn" />
+                                <HyperlinkButton Content="ruyut/TaiwanCalendar" NavigateUri="https://github.com/ruyut/TaiwanCalendar" />
+                                <HyperlinkButton Content="HK Gov 1823 iCal" NavigateUri="https://www.1823.gov.hk/common/ical/tc.ics" />
+                                <HyperlinkButton Content="Macao Gov iCal" NavigateUri="https://www.gov.mo/zh-hant/public-holidays/ical/" />
                             </StackPanel>
                         </toolkit:SettingsCard>
                       

@@ -1,7 +1,10 @@
-﻿using Microsoft.UI.Xaml;
+﻿using Microsoft.UI;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 using System;
 using System.Reflection;
 using Windows.Storage;
+using Windows.UI;
 
 namespace CalendarWinUI3.Views.Helpers
 {
@@ -93,11 +96,62 @@ namespace CalendarWinUI3.Views.Helpers
 
         public static bool IsDarkTheme()
         {
-            if (RootTheme == ElementTheme.Default)
+            foreach (Window window in WindowHelper.ActiveWindows)
             {
-                return Application.Current.RequestedTheme == ApplicationTheme.Dark;
+                if (window.Content is FrameworkElement rootElement)
+                {
+                    if (rootElement.RequestedTheme != ElementTheme.Default)
+                        return rootElement.RequestedTheme == ElementTheme.Dark;
+                    return rootElement.ActualTheme == ElementTheme.Dark;
+                }
             }
-            return RootTheme == ElementTheme.Dark;
+
+            return Application.Current.RequestedTheme == ApplicationTheme.Dark;
+        }
+
+        /// <summary>
+        /// 按当前实际主题（Dark/Light）从应用及合并资源字典中解析主题画刷，避免 Application.Current.Resources 误取浅色画刷。
+        /// </summary>
+        public static Brush GetThemeBrush(string resourceKey, Color lightFallback, Color darkFallback)
+        {
+            bool isDark = IsDarkTheme();
+
+            if (isDark)
+            {
+                if (TryFindInThemeDictionaries(Application.Current.Resources, "Dark", resourceKey, out var darkBrush))
+                    return darkBrush;
+                if (TryFindInThemeDictionaries(Application.Current.Resources, "Default", resourceKey, out var defaultDarkBrush))
+                    return defaultDarkBrush;
+            }
+            else
+            {
+                if (TryFindInThemeDictionaries(Application.Current.Resources, "Light", resourceKey, out var lightBrush))
+                    return lightBrush;
+            }
+
+            return new SolidColorBrush(isDark ? darkFallback : lightFallback);
+        }
+
+        private static bool TryFindInThemeDictionaries(ResourceDictionary dict, string themeKey, string resourceKey, out Brush brush)
+        {
+            brush = null;
+            if (dict == null) return false;
+
+            if (dict.ThemeDictionaries.TryGetValue(themeKey, out var themeObj)
+                && themeObj is ResourceDictionary themeDict
+                && themeDict.TryGetValue(resourceKey, out var val))
+            {
+                if (val is Brush b) { brush = b; return true; }
+                if (val is Color c) { brush = new SolidColorBrush(c); return true; }
+            }
+
+            foreach (var merged in dict.MergedDictionaries)
+            {
+                if (TryFindInThemeDictionaries(merged, themeKey, resourceKey, out brush))
+                    return true;
+            }
+
+            return false;
         }
     }
 }

@@ -1,24 +1,12 @@
-﻿using CalendarWinUI3.Models.Utils;
-using CalendarWinUI3.Views;
+﻿using CalendarWinUI3.Views;
 using CalendarWinUI3.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
-using Microsoft.UI.Xaml.Shapes;
 using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Reflection;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Windows.ApplicationModel;
-using Windows.ApplicationModel.Activation;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
+using Windows.Globalization;
+using Windows.Storage;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -30,7 +18,7 @@ namespace CalendarWinUI3
     /// </summary>
     public partial class App : Application
     {
-        private Window m_window;
+        public static Window M_Window;
 
         /// <summary>
         /// Initializes the singleton application object.  This is the first line of authored code
@@ -39,6 +27,12 @@ namespace CalendarWinUI3
         public App()
         {
             this.InitializeComponent();
+
+            var lang = ApplicationData.Current.LocalSettings.Values["AppLanguage"] as string;
+            if (!string.IsNullOrEmpty(lang) && lang != "auto")
+            {
+                ApplicationLanguages.PrimaryLanguageOverride = lang;
+            }
 
         }
 
@@ -57,10 +51,13 @@ namespace CalendarWinUI3
         /// <param name="args">Details about the launch request and process.</param>
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
-            ThemeHelper.Initialize();         
+            ThemeHelper.Initialize();
 
-            m_window = WindowHelper.CreateWindow();
-            m_window.Activate();
+            M_Window = WindowHelper.CreateWindow();
+            M_Window.Activate();
+
+            // 读取已同步账户的日程缓存，并在后台开始同步(未连接账户时什么也不做)
+            CalendarWinUI3.Models.Accounts.CalendarSyncService.Start();
 
             var theme = ThemeHelper.GetSavedTheme();
             if (!"Default".Equals(theme))
@@ -71,7 +68,7 @@ namespace CalendarWinUI3
         public Frame GetRootFrame()
         {
             Frame rootFrame = new();
-            MainPage rootPage = m_window.Content as MainPage;
+            MainPage rootPage = M_Window.Content as MainPage;
             if (rootPage == null)
             {
                 rootPage = new MainPage();
@@ -84,7 +81,7 @@ namespace CalendarWinUI3
                 rootFrame.Language = Windows.Globalization.ApplicationLanguages.Languages[0];
                 rootFrame.NavigationFailed += OnNavigationFailed;
 
-                m_window.Content = rootPage;
+                M_Window.Content = rootPage;
             }
             else
             {
@@ -98,5 +95,7 @@ namespace CalendarWinUI3
         {
             throw new Exception("Failed to load Page " + e.SourcePageType.FullName);
         }
+
+       
     }
 }

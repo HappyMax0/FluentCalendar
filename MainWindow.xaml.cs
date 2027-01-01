@@ -28,16 +28,155 @@ namespace CalendarWinUI3
     {
         private UISettings _settings;
         public Microsoft.UI.Dispatching.DispatcherQueue dispatcherQueue;
+        public Frame ContentFrame;
 
         public ObservableCollection<Subscription> Subscriptions { get; set; } = new ObservableCollection<Subscription>();
+
+        private bool _suppressNavSelection;
+
+        public void NavigateToCalendar(DateTime date)
+        {
+            SelectNavItemByTag("Calendar");
+            contentFrame.Navigate(typeof(MainPage), date, new DrillInNavigationTransitionInfo());
+        }
+
+        public void NavigateToAlmanac(DateTime date)
+        {
+            SelectNavItemByTag("OldAlmanac");
+            contentFrame.Navigate(typeof(OldAlmanacPage), date, new DrillInNavigationTransitionInfo());
+        }
+
+        private void NavSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+        {
+            if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
+
+            string text = sender.Text?.Trim() ?? string.Empty;
+            if (text.Length == 0)
+            {
+                sender.ItemsSource = null;
+                return;
+            }
+
+            sender.ItemsSource = CalendarSearchService.Search(text);
+        }
+
+        private void NavSearchBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+        {
+            if (args.SelectedItem is SearchResultItem item && !item.IsPlaceholder)
+            {
+                sender.Text = item.Title;
+            }
+        }
+
+        private void NavSearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+        {
+            SearchResultItem selected = args.ChosenSuggestion as SearchResultItem;
+            if (selected == null && !string.IsNullOrWhiteSpace(args.QueryText))
+            {
+                var matches = CalendarSearchService.Search(args.QueryText);
+                selected = matches.FirstOrDefault(m => !m.IsPlaceholder);
+            }
+
+            if (selected == null || selected.IsPlaceholder) return;
+
+            ExecuteSearchResult(selected);
+
+            sender.Text = string.Empty;
+            sender.ItemsSource = null;
+
+            // 窄/紧凑模式下选中搜索结果后自动收起覆盖抽屉
+            if (navigationView.IsPaneOpen && navigationView.DisplayMode != NavigationViewDisplayMode.Expanded)
+            {
+                navigationView.IsPaneOpen = false;
+            }
+        }
+
+        private void ExecuteSearchResult(SearchResultItem item)
+        {
+            switch (item.Kind)
+            {
+                case SearchResultKind.AlmanacDate when item.TargetDate.HasValue:
+                    NavigateToAlmanac(item.TargetDate.Value);
+                    break;
+
+                case SearchResultKind.Date:
+                case SearchResultKind.Holiday:
+                case SearchResultKind.SolarTerm:
+                case SearchResultKind.Festival:
+                case SearchResultKind.Event:
+                    if (item.TargetDate.HasValue)
+                        NavigateToCalendar(item.TargetDate.Value);
+                    break;
+
+                case SearchResultKind.Navigation:
+                    switch (item.NavigationTag)
+                    {
+                        case "OldAlmanac":
+                            SelectNavItemByTag("OldAlmanac");
+                            NavView_Navigate(typeof(OldAlmanacPage), new DrillInNavigationTransitionInfo());
+                            break;
+                        case "Holidays":
+                            SelectNavItemByTag("Holidays");
+                            NavView_Navigate(typeof(HolidaysPage), new DrillInNavigationTransitionInfo());
+                            break;
+                        case "IntervalCalculate":
+                            SelectNavItemByTag("Toolbox");
+                            NavView_Navigate(typeof(IntervalCalculatePage), new DrillInNavigationTransitionInfo());
+                            break;
+                        case "LunarConversion":
+                            SelectNavItemByTag("Toolbox");
+                            NavView_Navigate(typeof(LunarConversionPage), new DrillInNavigationTransitionInfo());
+                            break;
+                        case "Settings":
+                            _suppressNavSelection = true;
+                            try { navigationView.SelectedItem = navigationView.SettingsItem; }
+                            finally { _suppressNavSelection = false; }
+                            NavView_Navigate(typeof(SettingsPage), new DrillInNavigationTransitionInfo());
+                            break;
+                    }
+                    break;
+            }
+        }
+
+        private void SelectNavItemByTag(string tag)
+        {
+            _suppressNavSelection = true;
+            try
+            {
+                var item = navigationView.MenuItems
+                    .OfType<NavigationViewItem>()
+                    .FirstOrDefault(i => tag.Equals(i.Tag?.ToString()));
+                if (item != null)
+                    navigationView.SelectedItem = item;
+            }
+            finally
+            {
+                _suppressNavSelection = false;
+            }
+        }
+
+        private static readonly HashSet<Type> TopLevelPages = new()
+{
+    typeof(MainPage),
+    typeof(OldAlmanacPage),
+    typeof(HolidaysPage),
+    typeof(ToolboxPage),
+    typeof(SettingsPage)
+};
 
         public MainWindow()
         {
             this.InitializeComponent();
 
+            ContentFrame = contentFrame;
+
             dispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
 
             this.ExtendsContentIntoTitleBar = true;
+            this.SetTitleBar(AppTitleBar);
+
+            navigationView.Loaded += (s, e) => UpdateAppTitleBarMargin();
+            this.SizeChanged += (s, e) => UpdateAppTitleBarMargin();
 
             _settings = new UISettings();
             _settings.ColorValuesChanged += _settings_ColorValuesChanged; // cannot use FrameworkElement.ActualThemeChanged event because the triggerTitleBarRepaint workaround no longer works
@@ -51,39 +190,22 @@ namespace CalendarWinUI3
                 TitleBarHelper.SetCaptionButtonColors(this, Colors.Black);
             }
 
-            //ReadSubscriptions();
-            
+            contentFrame.Navigated += ContentFrame_Navigated;
+        }
 
-            this.Activated += MainWindow_Activated;
-
-            ApplicationDataContainer localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
-
-            if (localSettings.Values["StartDay"] is string startDay)
+        private void ContentFrame_Navigated(object sender, Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+        {
+            var pageType = e.SourcePageType;
+            if (TopLevelPages.Contains(pageType)) 
             {
-                calendarView.FirstDayOfWeek = startDay.Equals("Monday") ? Windows.Globalization.DayOfWeek.Monday : Windows.Globalization.DayOfWeek.Sunday;
+                navigationView.IsBackEnabled = false;
             }
             else
             {
-                calendarView.FirstDayOfWeek = Windows.Globalization.DayOfWeek.Sunday; // default value
+                navigationView.IsBackEnabled = ContentFrame.CanGoBack;
             }
         }
 
-        private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
-        {
-            ReadSubscriptions();
-        }
-
-        private void SaveSubscriptions()
-        {        
-            iCalendarHelper.SaveSubscriptions(Subscriptions);
-        }
-
-        private void ReadSubscriptions()
-        {
-            var subscriptions = iCalendarHelper.ReadSubscriptions();
-            Subscriptions = subscriptions;
-            subscriptionListView.ItemsSource = Subscriptions;
-        }
 
         // this handles updating the caption button colors correctly when indows system theme is changed
         // while the app is open
@@ -96,8 +218,42 @@ namespace CalendarWinUI3
             });
         }
 
-        private async void navigationView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+        private void navigationView_DisplayModeChanged(NavigationView sender, NavigationViewDisplayModeChangedEventArgs args)
         {
+            UpdateAppTitleBarMargin();
+        }
+
+        private void UpdateAppTitleBarMargin()
+        {
+            if (AppTitleBar == null || navigationView == null) return;
+
+            double compactWidth = navigationView.CompactPaneLength > 0 ? navigationView.CompactPaneLength : 48;
+            bool backVisible = navigationView.IsBackButtonVisible != NavigationViewBackButtonVisible.Collapsed;
+
+            double leftMargin = navigationView.DisplayMode == NavigationViewDisplayMode.Minimal
+                ? (backVisible ? compactWidth * 2 : compactWidth)
+                : (backVisible ? compactWidth : 0);
+
+            double rightMargin = 138;
+            try
+            {
+                double scale = AppTitleBar.XamlRoot?.RasterizationScale ?? 1.0;
+                if (scale > 0 && this.AppWindow?.TitleBar?.RightInset > 0)
+                {
+                    rightMargin = this.AppWindow.TitleBar.RightInset / scale;
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            AppTitleBar.Margin = new Thickness(leftMargin, 0, rightMargin, 0);
+        }
+
+        private void navigationView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+        {
+            if (_suppressNavSelection) return;
+
             if (args.IsSettingsSelected)
             {
                 NavView_Navigate(typeof(SettingsPage), args.RecommendedNavigationTransitionInfo);
@@ -111,68 +267,7 @@ namespace CalendarWinUI3
                         NavView_Navigate(typeof(MainPage), args.RecommendedNavigationTransitionInfo);
 
                     }
-                    else if (navigationViewItem.Tag.Equals("Add"))
-                    {
-                        ContentDialog dialog = new ContentDialog();
-
-                        // XamlRoot must be set in the case of a ContentDialog running in a Desktop app
-                        dialog.XamlRoot = this.Content.XamlRoot;
-                        dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
-                        dialog.Title = "Add Subscription";
-                        dialog.PrimaryButtonText = "Add";
-                        dialog.CloseButtonText = "Cancel";
-                        dialog.DefaultButton = ContentDialogButton.Primary;
-                        dialog.Content = new AddSubscriptionDialogControl();
-
-                        var result = await dialog.ShowAsync();
-
-                        if (result == ContentDialogResult.Primary)
-                        {
-                            // Handle the addition of the subscription here
-                            // You can access the dialog's content and retrieve the necessary data
-                            var addSubscriptionControl = dialog.Content as AddSubscriptionDialogControl;
-                            if (addSubscriptionControl != null)
-                            {
-                                // Example: addSubscriptionControl.SubscriptionName
-                                string url = addSubscriptionControl.SubscriptionUrl;
-                                if (!string.IsNullOrEmpty(url))
-                                {
-                                    string fileName = iCalendarHelper.DownloadAndSaveFileAsync(url).Result;
-                                    if (!string.IsNullOrEmpty(fileName))
-                                    {
-                                        // Successfully downloaded and saved the file
-                                        // You can create a new Subscription object and add it to your list or database
-                                        Subscription newSubscription = new Subscription
-                                        {
-                                            Name = fileName.Split(".").FirstOrDefault(),
-                                            Url = url // Assuming you have a Url property in your Subscription model
-                                        };
-                                        Subscriptions.Add(newSubscription);
-
-                                        iCalendarHelper.AddCalendar(fileName);
-
-                                        SaveSubscriptions();
-                                    }
-                                    else
-                                    {
-                                        // Handle the case where the file could not be saved
-                                        // Show an error message or take appropriate action
-                                    }
-                                }
-
-                            }
-                        }
-
-                        navigationView.SelectedItem = navigationView.MenuItems.FirstOrDefault();
-                    }
-                    else if (navigationViewItem.Tag.Equals("Sync"))
-                    {
-                        foreach (var subscription in Subscriptions)
-                        {
-                            iCalendarHelper.SyncSubscription(subscription.Name);
-                        }
-                        navigationView.SelectedItem = navigationView.MenuItems.FirstOrDefault();
-                    }
+                  
                 }
             }
         }
@@ -189,9 +284,17 @@ namespace CalendarWinUI3
                 {
                     NavView_Navigate(typeof(MainPage), args.RecommendedNavigationTransitionInfo);
                 }
-                else if ("Account".Equals(args.InvokedItemContainer.Tag))
+                else if ("OldAlmanac".Equals(args.InvokedItemContainer.Tag))
                 {
-                    NavView_Navigate(typeof(AccountPage), args.RecommendedNavigationTransitionInfo);
+                    NavView_Navigate(typeof(OldAlmanacPage), args.RecommendedNavigationTransitionInfo);
+                }
+                else if ("Holidays".Equals(args.InvokedItemContainer.Tag))
+                {
+                    NavView_Navigate(typeof(HolidaysPage), args.RecommendedNavigationTransitionInfo);
+                }
+                else if ("Toolbox".Equals(args.InvokedItemContainer.Tag))
+                {
+                    NavView_Navigate(typeof(ToolboxPage), args.RecommendedNavigationTransitionInfo);
                 }
             }
         }
@@ -226,33 +329,6 @@ namespace CalendarWinUI3
 
             contentFrame.GoBack();
             return true;
-        }
-
-        private void IsSubscriptionEnabledCheckBox_Checked(object sender, RoutedEventArgs e)
-        {
-            if (sender is CheckBox checkBox && checkBox.Tag is Subscription subscription)
-            {
-                subscription.IsEnabled = true;
-                UpdateSubcription();
-            }
-            
-        }
-
-        private void IsSubscriptionEnabledCheckBox_Unchecked(object sender, RoutedEventArgs e)
-        {
-            if (sender is CheckBox checkBox && checkBox.Tag is Subscription subscription)
-            {
-                subscription.IsEnabled = false;
-                UpdateSubcription();
-            }
-        }
-
-        private void UpdateSubcription()
-        {
-            iCalendarHelper.SaveSubscriptions(Subscriptions);
-            var subscriptions = iCalendarHelper.ReadSubscriptions();
-            NavView_Navigate(typeof(MainPage), new EntranceNavigationTransitionInfo());
-
         }
     }
 }

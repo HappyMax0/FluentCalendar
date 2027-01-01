@@ -1,5 +1,6 @@
 using CalendarWinUI3.Models;
 using CalendarWinUI3.Models.Utils;
+using CalendarWinUI3.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -17,9 +18,9 @@ namespace CalendarWinUI3.Views
     /// </summary>
     public sealed partial class MainPage : Page
     {
-        private DispatcherTimer _timer;
+        public MainViewModel ViewModel { get; } = new MainViewModel();
 
-        public DateTime Time { get; set; } = DateTime.Now;
+        private DispatcherTimer _timer;
 
         private bool showClockSeconds = true;
 
@@ -28,18 +29,25 @@ namespace CalendarWinUI3.Views
             this.InitializeComponent();
             this.Loaded += MainPage_Loaded;
             this.Unloaded += MainPage_Unloaded;
+            ViewModel.PropertyChanged += ViewModel_PropertyChanged;
 
             ApplicationDataContainer localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
-            if(localSettings.Values["ShowClockSeconds"] is bool showClockSeconds)
+            if (localSettings.Values["ShowClockSeconds"] is bool savedShowSeconds)
             {
-                _timer = new DispatcherTimer();
-                _timer.Interval = showClockSeconds ? TimeSpan.FromSeconds(1) : TimeSpan.FromMinutes(1);
-                _timer.Tick += _timer_Tick;
-                _timer.Start();
-
-                currentTimeTb.Text = showClockSeconds ? DateTime.Now.ToString("HH:mm:ss") :
-               DateTime.Now.ToString("HH:mm");
+                this.showClockSeconds = savedShowSeconds;
             }
+            else
+            {
+                this.showClockSeconds = true;
+            }
+
+            _timer = new DispatcherTimer
+            {
+                Interval = this.showClockSeconds ? TimeSpan.FromSeconds(1) : TimeSpan.FromMinutes(1)
+            };
+            _timer.Tick += _timer_Tick;
+            _timer.Start();
+            UpdateClockText();
 
             if (localSettings.Values["StartDay"] is string startDay)
             {
@@ -49,27 +57,56 @@ namespace CalendarWinUI3.Views
             {
                 calendarDatePicker.FirstDayOfWeek = Windows.Globalization.DayOfWeek.Sunday; // default value
             }
+        }
 
-            
+        private void UpdateClockText()
+        {
+            currentTimeTb.Text = showClockSeconds
+                ? DateTime.Now.ToString("HH:mm:ss")
+                : DateTime.Now.ToString("HH:mm");
+        }
+
+        protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+        {
+            base.OnNavigatedTo(e);
+
+            if (e.Parameter is DateTime targetDate)
+            {
+                ViewModel.IsUpdatingDateFromCode = true;
+                ViewModel.SelectedDay = new DateTimeOffset(targetDate.Year, targetDate.Month, targetDate.Day, 0, 0, 0, DateTimeOffset.Now.Offset);
+                ViewModel.IsUpdatingDateFromCode = false;
+                _ = HolidayProvider.GetHolidayData(targetDate.Year);
+            }
         }
 
         private void MainPage_Unloaded(object sender, RoutedEventArgs e)
         {
             _timer?.Stop();
+            HolidayProvider.Changed -= OnHolidayChanged;
+        }
+
+        private void ViewModel_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(MainViewModel.SelectedDay))
+            {
+                Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, ViewModel.SelectedDay);
+            }
+        }
+
+        private void OnHolidayChanged()
+        {
+            DispatcherQueue.TryEnqueue(() => Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, ViewModel.SelectedDay));
         }
 
         private void _timer_Tick(object sender, object e)
         {
-            currentTimeTb.Text = showClockSeconds? DateTime.Now.ToString("HH:mm:ss") :
-                DateTime.Now.ToString("HH:mm");
+            UpdateClockText();
         }
 
         private void MainPage_Loaded(object sender, RoutedEventArgs e)
         {
-            //await iCalendarHelper.GetICS();
-
-            calendarDatePicker.Date = Time;
-
+            HolidayProvider.Changed += OnHolidayChanged;
+            Helper.UpdateRocYearBadge(rocYearBadge, rocYearText, ViewModel.SelectedDay);
             NavView_Navigate(typeof(MonthPage));
         }
 
@@ -78,45 +115,39 @@ namespace CalendarWinUI3.Views
             var selectedItem = viewComboBox.SelectedItem as ComboBoxItem;
             if (selectedItem != null)
             {
+                var time = ViewModel.SelectedDay;
                 switch (selectedItem.Tag.ToString())
                 {
                     case "Year":
                         break;
                     case "Month":
-                        if (Time.Month == 1)
+                        if (time.Month == 1)
                         {
-                            Time = new DateTime(Time.Year - 1, 12, 1);
+                            ViewModel.SelectedDay = new DateTime(time.Year - 1, 12, 1);
                         }
                         else
                         {
-                            Time = new DateTime(Time.Year, Time.Month - 1, 1);
+                            ViewModel.SelectedDay = new DateTime(time.Year, time.Month - 1, 1);
                         }
 
-                        calendarDatePicker.Date = Time;
-
-                        contentFrame?.Navigate(typeof(MonthPage), Time, new SlideNavigationTransitionInfo()
+                        contentFrame?.Navigate(typeof(MonthPage), ViewModel, new SlideNavigationTransitionInfo()
                         { Effect = SlideNavigationTransitionEffect.FromLeft });
 
                         break;
                     case "Week":
-                        // º∆À„÷‹»’µƒ»’∆⁄
-                        int daysToSunday = (int)Time.DayOfWeek; // DayOfWeek.Sunday = 0
-                        Time = Time.AddDays(-daysToSunday).Date;
+                        // ËÆ°ÁÆóÂë®Êó•ÁöÑÊó•Êúü
+                        int daysToSunday = (int)time.DayOfWeek;
 
-                        Time = Time.AddDays(-7).Date;
+                        ViewModel.SelectedDay = time.AddDays(-7).Date;
 
-                        calendarDatePicker.Date = Time;
-
-                        contentFrame?.Navigate(typeof(WeekPage), Time, new SlideNavigationTransitionInfo()
+                        contentFrame?.Navigate(typeof(WeekPage), ViewModel, new SlideNavigationTransitionInfo()
                         { Effect = SlideNavigationTransitionEffect.FromLeft });
 
                         break;
                     case "Day":
-                        Time = Time.AddDays(-1);
+                        ViewModel.SelectedDay = time.AddDays(-1);
 
-                        calendarDatePicker.Date = Time;
-
-                        contentFrame?.Navigate(typeof(DayPage), Time, new SlideNavigationTransitionInfo()
+                        contentFrame?.Navigate(typeof(DayPage), ViewModel, new SlideNavigationTransitionInfo()
                         { Effect = SlideNavigationTransitionEffect.FromLeft });
 
                         break;
@@ -125,49 +156,55 @@ namespace CalendarWinUI3.Views
 
         }
 
-        private void nextBtn_Click(object sender, RoutedEventArgs e)
+        private async void nextBtn_Click(object sender, RoutedEventArgs e)
         {
             var selectedItem = viewComboBox.SelectedItem as ComboBoxItem;
             if (selectedItem != null)
             {
+                var time = ViewModel.SelectedDay;
+
                 switch (selectedItem.Tag.ToString())
                 {
                     case "Year":
                         break;
                     case "Month":
-                        if (Time.Month == 12)
+                        if (time.Month == 12)
                         {
-                            Time = new DateTime(Time.Year + 1, 1, 1);
+                            //ÂΩìÂâç‰∏∫12ÊúàÔºåÂπ¥‰ªΩ+1
+                            ViewModel.SelectedDay = new DateTime(time.Year + 1, 1, 1);
+
+                            await HolidayProvider.GetHolidayData(time.Year + 1);
                         }
                         else
                         {
-                            Time = new DateTime(Time.Year, Time.Month + 1, 1);
+                            ViewModel.SelectedDay = new DateTime(time.Year, time.Month + 1, 1);
                         }
 
-                        calendarDatePicker.Date = Time;
-
-                        contentFrame?.Navigate(typeof(MonthPage), Time, new SlideNavigationTransitionInfo()
+                        contentFrame?.Navigate(typeof(MonthPage), ViewModel, new SlideNavigationTransitionInfo()
                         { Effect = SlideNavigationTransitionEffect.FromRight });
 
                         break;
                     case "Week":
-                        // º∆À„÷‹»’µƒ»’∆⁄
-                        int daysToSunday = (int)Time.DayOfWeek; // DayOfWeek.Sunday = 0
-                        Time = Time.AddDays(-daysToSunday).Date;
+                        // ËÆ°ÁÆóÂë®Êó•ÁöÑÊó•Êúü
+                        /*int daysToSunday = (int)Time.DayOfWeek; // DayOfWeek.Sunday = 0
+                        Time = Time.AddDays(-daysToSunday).Date;*/
 
-                        Time = Time.AddDays(7).Date;
+                        var newTime = time.AddDays(7).Date;
 
-                        calendarDatePicker.Date = Time;
+                        if (newTime.Year != time.Year)
+                            await HolidayProvider.GetHolidayData(newTime.Year);
+                        else if(newTime.AddDays(7).Year != newTime.Year)
+                            await HolidayProvider.GetHolidayData(newTime.AddDays(7).Year);
 
-                        contentFrame?.Navigate(typeof(WeekPage), Time, new SlideNavigationTransitionInfo()
+                        ViewModel.SelectedDay = newTime;
+
+                        contentFrame?.Navigate(typeof(WeekPage), ViewModel, new SlideNavigationTransitionInfo()
                         { Effect = SlideNavigationTransitionEffect.FromRight });
                         break;
                     case "Day":
-                        Time = Time.AddDays(1);
+                        ViewModel.SelectedDay = time.AddDays(1);
 
-                        calendarDatePicker.Date = Time;
-
-                        contentFrame?.Navigate(typeof(DayPage), Time, new SlideNavigationTransitionInfo()
+                        contentFrame?.Navigate(typeof(DayPage), ViewModel, new SlideNavigationTransitionInfo()
                         { Effect = SlideNavigationTransitionEffect.FromRight });
 
                         break;
@@ -178,9 +215,7 @@ namespace CalendarWinUI3.Views
 
         private void HomeBtn_Click(object sender, RoutedEventArgs e)
         {
-            Time = DateTime.Now;
-
-            calendarDatePicker.Date = Time;
+            ViewModel.SelectedDay = DateTime.Now;
 
             var selectedItem = viewComboBox.SelectedItem as ComboBoxItem;
             if(selectedItem != null)
@@ -188,16 +223,16 @@ namespace CalendarWinUI3.Views
                 switch (selectedItem.Tag.ToString())
                 {
                     case "Year":
-                        contentFrame?.Navigate(typeof(YearPage), Time, new DrillInNavigationTransitionInfo());
+                        contentFrame?.Navigate(typeof(YearPage), ViewModel, new DrillInNavigationTransitionInfo());
                         break;
                     case "Month":
-                        contentFrame?.Navigate(typeof(MonthPage), Time, new DrillInNavigationTransitionInfo());
+                        contentFrame?.Navigate(typeof(MonthPage), ViewModel, new DrillInNavigationTransitionInfo());
                         break;
                     case "Week":
-                        contentFrame?.Navigate(typeof(WeekPage), Time, new DrillInNavigationTransitionInfo());
+                        contentFrame?.Navigate(typeof(WeekPage), ViewModel, new DrillInNavigationTransitionInfo());
                         break;
                     case "Day":
-                        contentFrame?.Navigate(typeof(DayPage), Time, new DrillInNavigationTransitionInfo());
+                        contentFrame?.Navigate(typeof(DayPage), ViewModel, new DrillInNavigationTransitionInfo());
                         break;
                 }
             }
@@ -211,7 +246,7 @@ namespace CalendarWinUI3.Views
             
             if (navPageType is not null)
             {
-                contentFrame.Navigate(navPageType, Time, new EntranceNavigationTransitionInfo());
+                contentFrame.Navigate(navPageType, ViewModel, new EntranceNavigationTransitionInfo());
             }
         }
 
@@ -221,8 +256,6 @@ namespace CalendarWinUI3.Views
             var selectedItem = comboBox.SelectedItem as ComboBoxItem;
             if (selectedItem != null)
             {
-                Time = DateTime.Now;
-                calendarDatePicker.Date = Time;
                 switch (selectedItem.Tag.ToString())
                 {
                     case "Year":
@@ -241,14 +274,17 @@ namespace CalendarWinUI3.Views
             }
         }
 
-        private void calendarDatePicker_DateChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args)
+        private async void calendarDatePicker_DateChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args)
         {
-            // ºÏ≤È «∑Ò—°‘Ò¡À”––ß»’∆⁄
-            if (args.NewDate.HasValue)
+            // Ê£ÄÊü•ÊòØÂê¶ÈÄâÊã©‰∫ÜÊúâÊïàÊó•Êúü
+            if (args.NewDate.HasValue && !ViewModel.IsUpdatingDateFromCode)
             {
-                Time = args.NewDate.Value.Date; // ªÒ»°—°‘Òµƒ»’∆⁄
+                ViewModel.SelectedDay = args.NewDate.Value.Date; // Ëé∑ÂèñÈÄâÊã©ÁöÑÊó•Êúü
 
-                if(viewComboBox.SelectedItem is ComboBoxItem selectedItem)
+                if(args.OldDate == null || args.NewDate.Value.Year != args.OldDate.Value.Year)
+                    await HolidayProvider.GetHolidayData(args.NewDate.Value.Year);
+
+                if (viewComboBox.SelectedItem is ComboBoxItem selectedItem)
                 {
                     switch (selectedItem.Tag.ToString())
                     {
