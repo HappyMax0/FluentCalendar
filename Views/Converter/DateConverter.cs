@@ -1,4 +1,5 @@
-﻿using Microsoft.UI.Xaml.Data;
+﻿using CalendarWinUI3.Models.Utils;
+using Microsoft.UI.Xaml.Data;
 using System;
 
 namespace CalendarWinUI3.Views.Converter
@@ -8,7 +9,7 @@ namespace CalendarWinUI3.Views.Converter
         public object Convert(object value, Type targetType, object parameter, string language)
         {
             DateTime time = (DateTime)value;
-            return time.ToString("yyyy-MM-dd");
+            return Helper.AppendRocYear(time.ToString("yyyy-MM-dd"), time.Year);
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, string language)

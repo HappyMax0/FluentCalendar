@@ -1,8 +1,6 @@
 using CalendarWinUI3.Models;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace CalendarWinUI3.Views.UserControls
 {
@@ -11,6 +9,14 @@ namespace CalendarWinUI3.Views.UserControls
         public ChineseAlmanac()
         {
             InitializeComponent();
+        }
+
+        private void OpenAlmanacBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ChineseDay day && App.M_Window is MainWindow mainWindow)
+            {
+                mainWindow.NavigateToAlmanac(day.Date);
+            }
         }
     }
 }

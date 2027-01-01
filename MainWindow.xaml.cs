@@ -32,9 +32,133 @@ namespace CalendarWinUI3
 
         public ObservableCollection<Subscription> Subscriptions { get; set; } = new ObservableCollection<Subscription>();
 
+        private bool _suppressNavSelection;
+
+        public void NavigateToCalendar(DateTime date)
+        {
+            SelectNavItemByTag("Calendar");
+            contentFrame.Navigate(typeof(MainPage), date, new DrillInNavigationTransitionInfo());
+        }
+
+        public void NavigateToAlmanac(DateTime date)
+        {
+            SelectNavItemByTag("OldAlmanac");
+            contentFrame.Navigate(typeof(OldAlmanacPage), date, new DrillInNavigationTransitionInfo());
+        }
+
+        private void NavSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+        {
+            if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
+
+            string text = sender.Text?.Trim() ?? string.Empty;
+            if (text.Length == 0)
+            {
+                sender.ItemsSource = null;
+                return;
+            }
+
+            sender.ItemsSource = CalendarSearchService.Search(text);
+        }
+
+        private void NavSearchBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+        {
+            if (args.SelectedItem is SearchResultItem item && !item.IsPlaceholder)
+            {
+                sender.Text = item.Title;
+            }
+        }
+
+        private void NavSearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+        {
+            SearchResultItem selected = args.ChosenSuggestion as SearchResultItem;
+            if (selected == null && !string.IsNullOrWhiteSpace(args.QueryText))
+            {
+                var matches = CalendarSearchService.Search(args.QueryText);
+                selected = matches.FirstOrDefault(m => !m.IsPlaceholder);
+            }
+
+            if (selected == null || selected.IsPlaceholder) return;
+
+            ExecuteSearchResult(selected);
+
+            sender.Text = string.Empty;
+            sender.ItemsSource = null;
+
+            // 窄/紧凑模式下选中搜索结果后自动收起覆盖抽屉
+            if (navigationView.IsPaneOpen && navigationView.DisplayMode != NavigationViewDisplayMode.Expanded)
+            {
+                navigationView.IsPaneOpen = false;
+            }
+        }
+
+        private void ExecuteSearchResult(SearchResultItem item)
+        {
+            switch (item.Kind)
+            {
+                case SearchResultKind.AlmanacDate when item.TargetDate.HasValue:
+                    NavigateToAlmanac(item.TargetDate.Value);
+                    break;
+
+                case SearchResultKind.Date:
+                case SearchResultKind.Holiday:
+                case SearchResultKind.SolarTerm:
+                case SearchResultKind.Festival:
+                case SearchResultKind.Event:
+                    if (item.TargetDate.HasValue)
+                        NavigateToCalendar(item.TargetDate.Value);
+                    break;
+
+                case SearchResultKind.Navigation:
+                    switch (item.NavigationTag)
+                    {
+                        case "OldAlmanac":
+                            SelectNavItemByTag("OldAlmanac");
+                            NavView_Navigate(typeof(OldAlmanacPage), new DrillInNavigationTransitionInfo());
+                            break;
+                        case "Holidays":
+                            SelectNavItemByTag("Holidays");
+                            NavView_Navigate(typeof(HolidaysPage), new DrillInNavigationTransitionInfo());
+                            break;
+                        case "IntervalCalculate":
+                            SelectNavItemByTag("Toolbox");
+                            NavView_Navigate(typeof(IntervalCalculatePage), new DrillInNavigationTransitionInfo());
+                            break;
+                        case "LunarConversion":
+                            SelectNavItemByTag("Toolbox");
+                            NavView_Navigate(typeof(LunarConversionPage), new DrillInNavigationTransitionInfo());
+                            break;
+                        case "Settings":
+                            _suppressNavSelection = true;
+                            try { navigationView.SelectedItem = navigationView.SettingsItem; }
+                            finally { _suppressNavSelection = false; }
+                            NavView_Navigate(typeof(SettingsPage), new DrillInNavigationTransitionInfo());
+                            break;
+                    }
+                    break;
+            }
+        }
+
+        private void SelectNavItemByTag(string tag)
+        {
+            _suppressNavSelection = true;
+            try
+            {
+                var item = navigationView.MenuItems
+                    .OfType<NavigationViewItem>()
+                    .FirstOrDefault(i => tag.Equals(i.Tag?.ToString()));
+                if (item != null)
+                    navigationView.SelectedItem = item;
+            }
+            finally
+            {
+                _suppressNavSelection = false;
+            }
+        }
+
         private static readonly HashSet<Type> TopLevelPages = new()
 {
     typeof(MainPage),
+    typeof(OldAlmanacPage),
     typeof(HolidaysPage),
     typeof(ToolboxPage),
     typeof(SettingsPage)
@@ -49,6 +173,10 @@ namespace CalendarWinUI3
             dispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
 
             this.ExtendsContentIntoTitleBar = true;
+            this.SetTitleBar(AppTitleBar);
+
+            navigationView.Loaded += (s, e) => UpdateAppTitleBarMargin();
+            this.SizeChanged += (s, e) => UpdateAppTitleBarMargin();
 
             _settings = new UISettings();
             _settings.ColorValuesChanged += _settings_ColorValuesChanged; // cannot use FrameworkElement.ActualThemeChanged event because the triggerTitleBarRepaint workaround no longer works
@@ -90,8 +218,42 @@ namespace CalendarWinUI3
             });
         }
 
+        private void navigationView_DisplayModeChanged(NavigationView sender, NavigationViewDisplayModeChangedEventArgs args)
+        {
+            UpdateAppTitleBarMargin();
+        }
+
+        private void UpdateAppTitleBarMargin()
+        {
+            if (AppTitleBar == null || navigationView == null) return;
+
+            double compactWidth = navigationView.CompactPaneLength > 0 ? navigationView.CompactPaneLength : 48;
+            bool backVisible = navigationView.IsBackButtonVisible != NavigationViewBackButtonVisible.Collapsed;
+
+            double leftMargin = navigationView.DisplayMode == NavigationViewDisplayMode.Minimal
+                ? (backVisible ? compactWidth * 2 : compactWidth)
+                : (backVisible ? compactWidth : 0);
+
+            double rightMargin = 138;
+            try
+            {
+                double scale = AppTitleBar.XamlRoot?.RasterizationScale ?? 1.0;
+                if (scale > 0 && this.AppWindow?.TitleBar?.RightInset > 0)
+                {
+                    rightMargin = this.AppWindow.TitleBar.RightInset / scale;
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            AppTitleBar.Margin = new Thickness(leftMargin, 0, rightMargin, 0);
+        }
+
         private void navigationView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
         {
+            if (_suppressNavSelection) return;
+
             if (args.IsSettingsSelected)
             {
                 NavView_Navigate(typeof(SettingsPage), args.RecommendedNavigationTransitionInfo);
@@ -121,6 +283,10 @@ namespace CalendarWinUI3
                 if("Calendar".Equals(args.InvokedItemContainer.Tag))
                 {
                     NavView_Navigate(typeof(MainPage), args.RecommendedNavigationTransitionInfo);
+                }
+                else if ("OldAlmanac".Equals(args.InvokedItemContainer.Tag))
+                {
+                    NavView_Navigate(typeof(OldAlmanacPage), args.RecommendedNavigationTransitionInfo);
                 }
                 else if ("Holidays".Equals(args.InvokedItemContainer.Tag))
                 {

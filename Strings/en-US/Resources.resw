@@ -291,4 +291,376 @@
   <data name="SettingsCard_Language.Description" xml:space="preserve">
     <value>Change after restarting the application</value>
   </data>
+  <data name="MainPage_Combobox_Day.Content" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="MainWindow_OldAlmanacItem.Text" xml:space="preserve">
+    <value>OldAlmanac</value>
+  </data>
+  <data name="GoodGods.Text" xml:space="preserve">
+    <value>Ji</value>
+  </data>
+  <data name="BadGods.Text" xml:space="preserve">
+    <value>Xiong</value>
+  </data>
+  <data name="OldAlmanacPage_PengZu.Text" xml:space="preserve">
+    <value>PengZu</value>
+  </data>
+  <data name="OldAlmanacPage_FetusDay.Text" xml:space="preserve">
+    <value>Fetus God</value>
+  </data>
+  <data name="OldAlmanacPage_NineStar.Text" xml:space="preserve">
+    <value>Five Elements</value>
+  </data>
+  <data name="SettingsCard_HolidayRegion.Header" xml:space="preserve">
+    <value>Holiday region</value>
+  </data>
+  <data name="SettingsCard_HolidayRegion.Description" xml:space="preserve">
+    <value>Region of the public holidays and adjusted working days shown in the calendar</value>
+  </data>
+  <data name="Holiday_RegionComboBox.Header" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="Holiday_Region_China.Content" xml:space="preserve">
+    <value>Mainland China</value>
+  </data>
+  <data name="Holiday_Region_HongKong.Content" xml:space="preserve">
+    <value>Hong Kong SAR</value>
+  </data>
+  <data name="Holiday_Region_Macau.Content" xml:space="preserve">
+    <value>Macao SAR</value>
+  </data>
+  <data name="Holiday_Region_Taiwan.Content" xml:space="preserve">
+    <value>Taiwan, Penghu, Kinmen and Matsu</value>
+  </data>
+  <data name="SettingsCard_Accounts.Text" xml:space="preserve">
+    <value>Accounts and sync</value>
+  </data>
+  <data name="SettingsCard_Account_Microsoft.Header" xml:space="preserve">
+    <value>Microsoft account (Outlook / Microsoft 365)</value>
+  </data>
+  <data name="SettingsCard_Account_Google.Header" xml:space="preserve">
+    <value>Google account (Google Calendar)</value>
+  </data>
+  <data name="SettingsCard_Account_ClientId.Header" xml:space="preserve">
+    <value>OAuth client ID</value>
+  </data>
+  <data name="SettingsCard_Account_ClientId.Description" xml:space="preserve">
+    <value>Required before signing in. Register an app in the provider&apos;s developer console to get one.</value>
+  </data>
+  <data name="SettingsCard_Account_ClientSecret.Header" xml:space="preserve">
+    <value>OAuth client secret</value>
+  </data>
+  <data name="SettingsCard_Sync.Header" xml:space="preserve">
+    <value>Sync calendars</value>
+  </data>
+  <data name="SettingsCard_Sync_Btn.Content" xml:space="preserve">
+    <value>Sync now</value>
+  </data>
+  <data name="Account_Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Account_Disconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="Account_Connecting" xml:space="preserve">
+    <value>Waiting for browser sign-in...</value>
+  </data>
+  <data name="Account_NotConnected" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="Account_ConnectedAs" xml:space="preserve">
+    <value>Connected: {0}</value>
+  </data>
+  <data name="Account_NotConfigured" xml:space="preserve">
+    <value>Please enter the OAuth client ID in the expanded settings first.</value>
+  </data>
+  <data name="Account_ConnectFailed" xml:space="preserve">
+    <value>Unable to connect</value>
+  </data>
+  <data name="Sync_NoAccounts" xml:space="preserve">
+    <value>No account connected</value>
+  </data>
+  <data name="Sync_Syncing" xml:space="preserve">
+    <value>Syncing...</value>
+  </data>
+  <data name="Sync_NeverSynced" xml:space="preserve">
+    <value>Not synced yet</value>
+  </data>
+  <data name="Sync_LastSynced" xml:space="preserve">
+    <value>Last synced: {0}</value>
+  </data>
+  <data name="Sync_Failed" xml:space="preserve">
+    <value>Sync failed: {0}</value>
+  </data>
+  <data name="Holiday_DayOff" xml:space="preserve">
+    <value>Day off</value>
+  </data>
+  <data name="Holiday_MakeupWork" xml:space="preserve">
+    <value>Working day</value>
+  </data>
+  <data name="Event_AllDay" xml:space="preserve">
+    <value>All day</value>
+  </data>
+  <data name="Event_Untitled" xml:space="preserve">
+    <value>(No title)</value>
+  </data>
+  <data name="Dialog_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Holiday_RocYear" xml:space="preserve">
+    <value>ROC {0}</value>
+  </data>
+  <data name="Holiday_BeforeRocYear" xml:space="preserve">
+    <value>Before ROC {0}</value>
+  </data>
+  <data name="Date_WithRocYear" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Badge_Holiday.Text" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Badge_Workday.Text" xml:space="preserve">
+    <value>Work</value>
+  </data>
+  <data name="Almanac_Zodiac" xml:space="preserve">
+    <value>Year of {0}</value>
+  </data>
+  <data name="Almanac_EventsHeader.Text" xml:space="preserve">
+    <value>Schedule &amp; Holidays</value>
+  </data>
+  <data name="Almanac_RecommendsShort.Text" xml:space="preserve">
+    <value>Do</value>
+  </data>
+  <data name="Almanac_AvoidsShort.Text" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Almanac_None.Text" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Almanac_NoneValue" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Almanac_OpenFull.Text" xml:space="preserve">
+    <value>View full Old Almanac</value>
+  </data>
+  <data name="Almanac_YearPillar.Text" xml:space="preserve">
+    <value>Year pillar</value>
+  </data>
+  <data name="Almanac_MonthPillar.Text" xml:space="preserve">
+    <value>Month pillar</value>
+  </data>
+  <data name="Almanac_DayPillar.Text" xml:space="preserve">
+    <value>Day pillar</value>
+  </data>
+  <data name="Almanac_SolarTerm" xml:space="preserve">
+    <value>Solar term</value>
+  </data>
+  <data name="Almanac_FiveElements.Text" xml:space="preserve">
+    <value>Five Elements</value>
+  </data>
+  <data name="Almanac_NineStar.Text" xml:space="preserve">
+    <value>Nine Star</value>
+  </data>
+  <data name="Almanac_Duty.Text" xml:space="preserve">
+    <value>Twelve Officers</value>
+  </data>
+  <data name="Almanac_DutyFormat" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Almanac_TwentyEightStar.Text" xml:space="preserve">
+    <value>28 Mansions</value>
+  </data>
+  <data name="Weekday_ShortPrefix" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Season_Spring" xml:space="preserve">
+    <value>Spr</value>
+  </data>
+  <data name="Season_Summer" xml:space="preserve">
+    <value>Sum</value>
+  </data>
+  <data name="Season_Autumn" xml:space="preserve">
+    <value>Aut</value>
+  </data>
+  <data name="Season_Winter" xml:space="preserve">
+    <value>Win</value>
+  </data>
+  <data name="SolarTerm_Upcoming.Text" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Holiday_Loading.Text" xml:space="preserve">
+    <value>Loading holiday data...</value>
+  </data>
+  <data name="Holiday_Empty" xml:space="preserve">
+    <value>No holiday data available for {0}</value>
+  </data>
+  <data name="Holiday_OffDaysCount" xml:space="preserve">
+    <value>Days off ({0})</value>
+  </data>
+  <data name="Holiday_WorkDaysCount" xml:space="preserve">
+    <value>Working days ({0})</value>
+  </data>
+  <data name="Holiday_Countdown_Future" xml:space="preserve">
+    <value>In {0} days</value>
+  </data>
+  <data name="Holiday_Countdown_Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Holiday_Countdown_Past" xml:space="preserve">
+    <value>{0} days ago</value>
+  </data>
+  <data name="Toolbox_Interval.Description" xml:space="preserve">
+    <value>Calculate days between dates or offset from a date</value>
+  </data>
+  <data name="Toolbox_Conversion.Description" xml:space="preserve">
+    <value>Two-way Gregorian and Lunar conversion with leap month support</value>
+  </data>
+  <data name="Interval_Mode_Between.Header" xml:space="preserve">
+    <value>Date Interval</value>
+  </data>
+  <data name="Interval_Mode_Offset.Header" xml:space="preserve">
+    <value>Date Offset</value>
+  </data>
+  <data name="Interval_Swap.Text" xml:space="preserve">
+    <value>Swap</value>
+  </data>
+  <data name="Interval_ResultHeader.Text" xml:space="preserve">
+    <value>Difference</value>
+  </data>
+  <data name="Interval_Breakdown" xml:space="preserve">
+    <value>{0} weeks and {1} days · {2} weekdays</value>
+  </data>
+  <data name="Interval_OffsetBase.Header" xml:space="preserve">
+    <value>Base date</value>
+  </data>
+  <data name="Interval_OffsetDays.Header" xml:space="preserve">
+    <value>Offset days (positive for future, negative for past)</value>
+  </data>
+  <data name="Interval_OffsetResultHeader.Text" xml:space="preserve">
+    <value>Target date</value>
+  </data>
+  <data name="Conversion_GregorianTitle.Text" xml:space="preserve">
+    <value>Gregorian date</value>
+  </data>
+  <data name="Conversion_LunarTitle.Text" xml:space="preserve">
+    <value>Lunar date</value>
+  </data>
+  <data name="Conversion_LunarYear.Header" xml:space="preserve">
+    <value>Lunar year</value>
+  </data>
+  <data name="Conversion_LunarMonth.Header" xml:space="preserve">
+    <value>Lunar month</value>
+  </data>
+  <data name="Conversion_LunarDay.Header" xml:space="preserve">
+    <value>Lunar day</value>
+  </data>
+  <data name="Conversion_LeapMonthLabel" xml:space="preserve">
+    <value>Leap month ({0})</value>
+  </data>
+  <data name="Conversion_JumpCalendar.Text" xml:space="preserve">
+    <value>Open in Calendar</value>
+  </data>
+  <data name="SettingsCard_IcsSubscriptions.Header" xml:space="preserve">
+    <value>ICS calendar subscriptions</value>
+  </data>
+  <data name="SettingsCard_Ics_AddBtn.Content" xml:space="preserve">
+    <value>Add subscription</value>
+  </data>
+  <data name="Ics_Empty" xml:space="preserve">
+    <value>No ICS subscriptions added yet</value>
+  </data>
+  <data name="Ics_CountSummary" xml:space="preserve">
+    <value>{0} enabled of {1} subscriptions</value>
+  </data>
+  <data name="Ics_Dialog_Title" xml:space="preserve">
+    <value>Add ICS calendar subscription</value>
+  </data>
+  <data name="Ics_Dialog_NameHeader" xml:space="preserve">
+    <value>Calendar name</value>
+  </data>
+  <data name="Ics_Dialog_NameHint" xml:space="preserve">
+    <value>e.g. Work Calendar</value>
+  </data>
+  <data name="Ics_Dialog_UrlHeader" xml:space="preserve">
+    <value>ICS subscription URL</value>
+  </data>
+  <data name="Ics_InvalidUrl" xml:space="preserve">
+    <value>Please enter a valid http:// or https:// URL.</value>
+  </data>
+  <data name="Dialog_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Sync_LastSyncedCount" xml:space="preserve">
+    <value>Last synced: {0} ({1} events)</value>
+  </data>
+  <data name="Settings_CacheRefreshed" xml:space="preserve">
+    <value>Holiday cache refreshed</value>
+  </data>
+  <data name="MainWindow_SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Search dates, holidays, events...</value>
+  </data>
+  <data name="Search_Cat_Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Search_Cat_Almanac" xml:space="preserve">
+    <value>Almanac</value>
+  </data>
+  <data name="Search_Cat_Holiday" xml:space="preserve">
+    <value>Holiday</value>
+  </data>
+  <data name="Search_Cat_SolarTerm" xml:space="preserve">
+    <value>Solar term</value>
+  </data>
+  <data name="Search_Cat_Festival" xml:space="preserve">
+    <value>Festival</value>
+  </data>
+  <data name="Search_Cat_Event" xml:space="preserve">
+    <value>Event</value>
+  </data>
+  <data name="Search_Cat_Page" xml:space="preserve">
+    <value>Feature</value>
+  </data>
+  <data name="Search_OpenAlmanacFor" xml:space="preserve">
+    <value>Open Old Almanac</value>
+  </data>
+  <data name="Search_NoResults" xml:space="preserve">
+    <value>No matching results</value>
+  </data>
+  <data name="Search_NoResultsHint" xml:space="preserve">
+    <value>Try a date (e.g. 2027-05-01), holiday, solar term, event, or tool</value>
+  </data>
+  <data name="Search_Page_OldAlmanac" xml:space="preserve">
+    <value>Old Almanac</value>
+  </data>
+  <data name="Search_Page_OldAlmanacDesc" xml:space="preserve">
+    <value>View daily GanZhi pillars, recommendations, deities, and stars</value>
+  </data>
+  <data name="Search_Page_Holidays" xml:space="preserve">
+    <value>Holidays &amp; Solar Terms</value>
+  </data>
+  <data name="Search_Page_HolidaysDesc" xml:space="preserve">
+    <value>View public holidays, countdowns, and all 24 solar terms</value>
+  </data>
+  <data name="Search_Page_Interval" xml:space="preserve">
+    <value>Date Interval &amp; Offset</value>
+  </data>
+  <data name="Search_Page_IntervalDesc" xml:space="preserve">
+    <value>Calculate days between dates or offset from a date</value>
+  </data>
+  <data name="Search_Page_Conversion" xml:space="preserve">
+    <value>Lunar Calendar Conversion</value>
+  </data>
+  <data name="Search_Page_ConversionDesc" xml:space="preserve">
+    <value>Two-way Gregorian and Lunar conversion with leap month support</value>
+  </data>
+  <data name="Search_Page_Settings" xml:space="preserve">
+    <value>Settings &amp; Sync</value>
+  </data>
+  <data name="Search_Page_SettingsDesc" xml:space="preserve">
+    <value>Appearance, language, holiday region, and Microsoft/Google/ICS sync</value>
+  </data>
 </root>

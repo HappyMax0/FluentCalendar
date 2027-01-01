@@ -291,4 +291,376 @@
   <data name="SettingsCard_Language.Description" xml:space="preserve">
     <value>重啓應用后生效</value>
   </data>
+  <data name="MainPage_Combobox_Day.Content" xml:space="preserve">
+    <value>天</value>
+  </data>
+  <data name="MainWindow_OldAlmanacItem.Text" xml:space="preserve">
+    <value>老黃曆</value>
+  </data>
+  <data name="GoodGods.Text" xml:space="preserve">
+    <value>吉神宜趨</value>
+  </data>
+  <data name="BadGods.Text" xml:space="preserve">
+    <value>凶神宜忌</value>
+  </data>
+  <data name="OldAlmanacPage_PengZu.Text" xml:space="preserve">
+    <value>彭祖百忌</value>
+  </data>
+  <data name="OldAlmanacPage_FetusDay.Text" xml:space="preserve">
+    <value>今日胎神</value>
+  </data>
+  <data name="OldAlmanacPage_NineStar.Text" xml:space="preserve">
+    <value>五行</value>
+  </data>
+  <data name="SettingsCard_HolidayRegion.Header" xml:space="preserve">
+    <value>節假日地區</value>
+  </data>
+  <data name="SettingsCard_HolidayRegion.Description" xml:space="preserve">
+    <value>日曆中顯示的法定節假日與調休所屬地區</value>
+  </data>
+  <data name="Holiday_RegionComboBox.Header" xml:space="preserve">
+    <value>地區</value>
+  </data>
+  <data name="Holiday_Region_China.Content" xml:space="preserve">
+    <value>中國大陸</value>
+  </data>
+  <data name="Holiday_Region_HongKong.Content" xml:space="preserve">
+    <value>香港特別行政區</value>
+  </data>
+  <data name="Holiday_Region_Macau.Content" xml:space="preserve">
+    <value>澳門特別行政區</value>
+  </data>
+  <data name="Holiday_Region_Taiwan.Content" xml:space="preserve">
+    <value>台灣、澎湖、金門、馬祖</value>
+  </data>
+  <data name="SettingsCard_Accounts.Text" xml:space="preserve">
+    <value>帳戶與同步</value>
+  </data>
+  <data name="SettingsCard_Account_Microsoft.Header" xml:space="preserve">
+    <value>Microsoft 帳戶（Outlook / Microsoft 365）</value>
+  </data>
+  <data name="SettingsCard_Account_Google.Header" xml:space="preserve">
+    <value>Google 帳戶（Google 日曆）</value>
+  </data>
+  <data name="SettingsCard_Account_ClientId.Header" xml:space="preserve">
+    <value>OAuth 用戶端 ID</value>
+  </data>
+  <data name="SettingsCard_Account_ClientId.Description" xml:space="preserve">
+    <value>登入前需要填寫。請在對應平台的開發者控制台註冊應用程式取得。</value>
+  </data>
+  <data name="SettingsCard_Account_ClientSecret.Header" xml:space="preserve">
+    <value>OAuth 用戶端密鑰</value>
+  </data>
+  <data name="SettingsCard_Sync.Header" xml:space="preserve">
+    <value>同步日曆</value>
+  </data>
+  <data name="SettingsCard_Sync_Btn.Content" xml:space="preserve">
+    <value>立即同步</value>
+  </data>
+  <data name="Account_Connect" xml:space="preserve">
+    <value>連線</value>
+  </data>
+  <data name="Account_Disconnect" xml:space="preserve">
+    <value>中斷連線</value>
+  </data>
+  <data name="Account_Connecting" xml:space="preserve">
+    <value>等待瀏覽器登入...</value>
+  </data>
+  <data name="Account_NotConnected" xml:space="preserve">
+    <value>未連線</value>
+  </data>
+  <data name="Account_ConnectedAs" xml:space="preserve">
+    <value>已連線：{0}</value>
+  </data>
+  <data name="Account_NotConfigured" xml:space="preserve">
+    <value>請先在展開的設定項目中填寫 OAuth 用戶端 ID。</value>
+  </data>
+  <data name="Account_ConnectFailed" xml:space="preserve">
+    <value>無法連線帳戶</value>
+  </data>
+  <data name="Sync_NoAccounts" xml:space="preserve">
+    <value>尚未連線帳戶</value>
+  </data>
+  <data name="Sync_Syncing" xml:space="preserve">
+    <value>正在同步...</value>
+  </data>
+  <data name="Sync_NeverSynced" xml:space="preserve">
+    <value>尚未同步</value>
+  </data>
+  <data name="Sync_LastSynced" xml:space="preserve">
+    <value>上次同步：{0}</value>
+  </data>
+  <data name="Sync_Failed" xml:space="preserve">
+    <value>同步失敗：{0}</value>
+  </data>
+  <data name="Holiday_DayOff" xml:space="preserve">
+    <value>放假</value>
+  </data>
+  <data name="Holiday_MakeupWork" xml:space="preserve">
+    <value>補班</value>
+  </data>
+  <data name="Event_AllDay" xml:space="preserve">
+    <value>全天</value>
+  </data>
+  <data name="Event_Untitled" xml:space="preserve">
+    <value>(無標題)</value>
+  </data>
+  <data name="Dialog_OK" xml:space="preserve">
+    <value>確定</value>
+  </data>
+  <data name="Holiday_RocYear" xml:space="preserve">
+    <value>民國 {0} 年</value>
+  </data>
+  <data name="Holiday_BeforeRocYear" xml:space="preserve">
+    <value>民國前 {0} 年</value>
+  </data>
+  <data name="Date_WithRocYear" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="Badge_Holiday.Text" xml:space="preserve">
+    <value>休</value>
+  </data>
+  <data name="Badge_Workday.Text" xml:space="preserve">
+    <value>班</value>
+  </data>
+  <data name="Almanac_Zodiac" xml:space="preserve">
+    <value>屬{0}</value>
+  </data>
+  <data name="Almanac_EventsHeader.Text" xml:space="preserve">
+    <value>日程與節假日</value>
+  </data>
+  <data name="Almanac_RecommendsShort.Text" xml:space="preserve">
+    <value>宜</value>
+  </data>
+  <data name="Almanac_AvoidsShort.Text" xml:space="preserve">
+    <value>忌</value>
+  </data>
+  <data name="Almanac_None.Text" xml:space="preserve">
+    <value>無</value>
+  </data>
+  <data name="Almanac_NoneValue" xml:space="preserve">
+    <value>無</value>
+  </data>
+  <data name="Almanac_OpenFull.Text" xml:space="preserve">
+    <value>查看老黃曆</value>
+  </data>
+  <data name="Almanac_YearPillar.Text" xml:space="preserve">
+    <value>年柱</value>
+  </data>
+  <data name="Almanac_MonthPillar.Text" xml:space="preserve">
+    <value>月柱</value>
+  </data>
+  <data name="Almanac_DayPillar.Text" xml:space="preserve">
+    <value>日柱</value>
+  </data>
+  <data name="Almanac_SolarTerm" xml:space="preserve">
+    <value>節氣</value>
+  </data>
+  <data name="Almanac_FiveElements.Text" xml:space="preserve">
+    <value>五行納音</value>
+  </data>
+  <data name="Almanac_NineStar.Text" xml:space="preserve">
+    <value>日九星</value>
+  </data>
+  <data name="Almanac_Duty.Text" xml:space="preserve">
+    <value>十二建星</value>
+  </data>
+  <data name="Almanac_DutyFormat" xml:space="preserve">
+    <value>{0}執位</value>
+  </data>
+  <data name="Almanac_TwentyEightStar.Text" xml:space="preserve">
+    <value>二十八宿</value>
+  </data>
+  <data name="Weekday_ShortPrefix" xml:space="preserve">
+    <value>週{0}</value>
+  </data>
+  <data name="Season_Spring" xml:space="preserve">
+    <value>春</value>
+  </data>
+  <data name="Season_Summer" xml:space="preserve">
+    <value>夏</value>
+  </data>
+  <data name="Season_Autumn" xml:space="preserve">
+    <value>秋</value>
+  </data>
+  <data name="Season_Winter" xml:space="preserve">
+    <value>冬</value>
+  </data>
+  <data name="SolarTerm_Upcoming.Text" xml:space="preserve">
+    <value>下個節氣</value>
+  </data>
+  <data name="Holiday_Loading.Text" xml:space="preserve">
+    <value>正在取得節假日資料…</value>
+  </data>
+  <data name="Holiday_Empty" xml:space="preserve">
+    <value>暫無 {0} 年節假日資料</value>
+  </data>
+  <data name="Holiday_OffDaysCount" xml:space="preserve">
+    <value>放假（{0}天）</value>
+  </data>
+  <data name="Holiday_WorkDaysCount" xml:space="preserve">
+    <value>補班（{0}天）</value>
+  </data>
+  <data name="Holiday_Countdown_Future" xml:space="preserve">
+    <value>還有 {0} 天</value>
+  </data>
+  <data name="Holiday_Countdown_Today" xml:space="preserve">
+    <value>就是今天</value>
+  </data>
+  <data name="Holiday_Countdown_Past" xml:space="preserve">
+    <value>已過 {0} 天</value>
+  </data>
+  <data name="Toolbox_Interval.Description" xml:space="preserve">
+    <value>計算兩個日期的間隔天數或推算前後日期</value>
+  </data>
+  <data name="Toolbox_Conversion.Description" xml:space="preserve">
+    <value>公曆與農曆日期雙向換算（支援閏月）</value>
+  </data>
+  <data name="Interval_Mode_Between.Header" xml:space="preserve">
+    <value>日期間隔</value>
+  </data>
+  <data name="Interval_Mode_Offset.Header" xml:space="preserve">
+    <value>日期推算</value>
+  </data>
+  <data name="Interval_Swap.Text" xml:space="preserve">
+    <value>互換</value>
+  </data>
+  <data name="Interval_ResultHeader.Text" xml:space="preserve">
+    <value>相距</value>
+  </data>
+  <data name="Interval_Breakdown" xml:space="preserve">
+    <value>共 {0} 週零 {1} 天 · 含 {2} 個工作日</value>
+  </data>
+  <data name="Interval_OffsetBase.Header" xml:space="preserve">
+    <value>基準日期</value>
+  </data>
+  <data name="Interval_OffsetDays.Header" xml:space="preserve">
+    <value>增減天數（正數往後，負數往前）</value>
+  </data>
+  <data name="Interval_OffsetResultHeader.Text" xml:space="preserve">
+    <value>推算結果</value>
+  </data>
+  <data name="Conversion_GregorianTitle.Text" xml:space="preserve">
+    <value>公曆日期</value>
+  </data>
+  <data name="Conversion_LunarTitle.Text" xml:space="preserve">
+    <value>農曆日期</value>
+  </data>
+  <data name="Conversion_LunarYear.Header" xml:space="preserve">
+    <value>農曆年</value>
+  </data>
+  <data name="Conversion_LunarMonth.Header" xml:space="preserve">
+    <value>農曆月</value>
+  </data>
+  <data name="Conversion_LunarDay.Header" xml:space="preserve">
+    <value>農曆日</value>
+  </data>
+  <data name="Conversion_LeapMonthLabel" xml:space="preserve">
+    <value>閏月（閏{0}）</value>
+  </data>
+  <data name="Conversion_JumpCalendar.Text" xml:space="preserve">
+    <value>在日曆中查看</value>
+  </data>
+  <data name="SettingsCard_IcsSubscriptions.Header" xml:space="preserve">
+    <value>ICS 日曆訂閱</value>
+  </data>
+  <data name="SettingsCard_Ics_AddBtn.Content" xml:space="preserve">
+    <value>新增訂閱</value>
+  </data>
+  <data name="Ics_Empty" xml:space="preserve">
+    <value>尚未新增 ICS 訂閱</value>
+  </data>
+  <data name="Ics_CountSummary" xml:space="preserve">
+    <value>已啟用 {0} / 共 {1} 個訂閱</value>
+  </data>
+  <data name="Ics_Dialog_Title" xml:space="preserve">
+    <value>新增 ICS 日曆訂閱</value>
+  </data>
+  <data name="Ics_Dialog_NameHeader" xml:space="preserve">
+    <value>日曆名稱</value>
+  </data>
+  <data name="Ics_Dialog_NameHint" xml:space="preserve">
+    <value>例如：工作日曆</value>
+  </data>
+  <data name="Ics_Dialog_UrlHeader" xml:space="preserve">
+    <value>ICS 訂閱網址</value>
+  </data>
+  <data name="Ics_InvalidUrl" xml:space="preserve">
+    <value>請輸入有效的 http:// 或 https:// 訂閱網址。</value>
+  </data>
+  <data name="Dialog_Add" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Sync_LastSyncedCount" xml:space="preserve">
+    <value>上次同步：{0}（共 {1} 筆日程）</value>
+  </data>
+  <data name="Settings_CacheRefreshed" xml:space="preserve">
+    <value>節假日快取已重新整理</value>
+  </data>
+  <data name="MainWindow_SearchBox.PlaceholderText" xml:space="preserve">
+    <value>搜尋日期、節假日、節氣、日程或功能</value>
+  </data>
+  <data name="Search_Cat_Date" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="Search_Cat_Almanac" xml:space="preserve">
+    <value>老黃曆</value>
+  </data>
+  <data name="Search_Cat_Holiday" xml:space="preserve">
+    <value>節假日</value>
+  </data>
+  <data name="Search_Cat_SolarTerm" xml:space="preserve">
+    <value>節氣</value>
+  </data>
+  <data name="Search_Cat_Festival" xml:space="preserve">
+    <value>節日</value>
+  </data>
+  <data name="Search_Cat_Event" xml:space="preserve">
+    <value>日程</value>
+  </data>
+  <data name="Search_Cat_Page" xml:space="preserve">
+    <value>功能</value>
+  </data>
+  <data name="Search_OpenAlmanacFor" xml:space="preserve">
+    <value>查看老黃曆</value>
+  </data>
+  <data name="Search_NoResults" xml:space="preserve">
+    <value>找不到相符結果</value>
+  </data>
+  <data name="Search_NoResultsHint" xml:space="preserve">
+    <value>可輸入日期（如 2027-05-01）、節假日、節氣、日程或工具名稱</value>
+  </data>
+  <data name="Search_Page_OldAlmanac" xml:space="preserve">
+    <value>老黃曆</value>
+  </data>
+  <data name="Search_Page_OldAlmanacDesc" xml:space="preserve">
+    <value>查看今日干支、宜忌、神煞、五行納音與星宿</value>
+  </data>
+  <data name="Search_Page_Holidays" xml:space="preserve">
+    <value>節假日與二十四節氣</value>
+  </data>
+  <data name="Search_Page_HolidaysDesc" xml:space="preserve">
+    <value>查看放假調休安排、倒數計時與全年節氣</value>
+  </data>
+  <data name="Search_Page_Interval" xml:space="preserve">
+    <value>相隔天數 / 日期推算</value>
+  </data>
+  <data name="Search_Page_IntervalDesc" xml:space="preserve">
+    <value>計算兩個日期的間隔天數或推算前後日期</value>
+  </data>
+  <data name="Search_Page_Conversion" xml:space="preserve">
+    <value>公曆 / 農曆轉換</value>
+  </data>
+  <data name="Search_Page_ConversionDesc" xml:space="preserve">
+    <value>公曆與農曆日期雙向換算（支援閏月）</value>
+  </data>
+  <data name="Search_Page_Settings" xml:space="preserve">
+    <value>設定與帳戶同步</value>
+  </data>
+  <data name="Search_Page_SettingsDesc" xml:space="preserve">
+    <value>外觀、語言、節假日地區與 Microsoft/Google/ICS 同步</value>
+  </data>
 </root>
