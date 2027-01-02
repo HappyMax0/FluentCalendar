@@ -663,4 +663,91 @@
   <data name="Search_Page_SettingsDesc" xml:space="preserve">
     <value>Appearance, language, holiday region, and Microsoft/Google/ICS sync</value>
   </data>
+  <data name="Widget_Calendar_DisplayName" xml:space="preserve">
+    <value>Monthly Calendar</value>
+  </data>
+  <data name="Widget_Calendar_Description" xml:space="preserve">
+    <value>Interactive monthly calendar with lunar dates, solar terms, and statutory holiday badges</value>
+  </data>
+  <data name="Widget_Almanac_DisplayName" xml:space="preserve">
+    <value>Today&apos;s Chinese Almanac</value>
+  </data>
+  <data name="Widget_Almanac_Description" xml:space="preserve">
+    <value>Daily lunar date, GanZhi, zodiac, auspicious and avoid items, deities, and schedule</value>
+  </data>
+  <data name="Widget_Countdown_DisplayName" xml:space="preserve">
+    <value>Next Holiday Countdown</value>
+  </data>
+  <data name="Widget_Countdown_Description" xml:space="preserve">
+    <value>Countdown to the next public holiday with makeup workday reminders and next solar term</value>
+  </data>
+  <data name="Widget_TodayShort" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Widget_Badge_Holiday" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Widget_Badge_Workday" xml:space="preserve">
+    <value>Work</value>
+  </data>
+  <data name="Widget_Region_CN" xml:space="preserve">
+    <value>Mainland China</value>
+  </data>
+  <data name="Widget_Region_HK" xml:space="preserve">
+    <value>Hong Kong SAR</value>
+  </data>
+  <data name="Widget_Region_MO" xml:space="preserve">
+    <value>Macao SAR</value>
+  </data>
+  <data name="Widget_Region_TW" xml:space="preserve">
+    <value>Taiwan, Penghu, Kinmen &amp; Matsu</value>
+  </data>
+  <data name="Widget_Almanac_Yi" xml:space="preserve">
+    <value>Do</value>
+  </data>
+  <data name="Widget_Almanac_Ji" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Widget_Almanac_GoodGods" xml:space="preserve">
+    <value>Good Deities</value>
+  </data>
+  <data name="Widget_Almanac_BadGods" xml:space="preserve">
+    <value>Bad Deities</value>
+  </data>
+  <data name="Widget_Almanac_FetusDay" xml:space="preserve">
+    <value>Fetus God</value>
+  </data>
+  <data name="Widget_Almanac_PengZu" xml:space="preserve">
+    <value>PengZu</value>
+  </data>
+  <data name="Widget_Almanac_NineStar" xml:space="preserve">
+    <value>Nine Star</value>
+  </data>
+  <data name="Widget_Almanac_TwentyEightStar" xml:space="preserve">
+    <value>28 Mansions</value>
+  </data>
+  <data name="Widget_Almanac_TodayEvents" xml:space="preserve">
+    <value>Today&apos;s Schedule</value>
+  </data>
+  <data name="Widget_Countdown_Kicker" xml:space="preserve">
+    <value>Next Public Holiday</value>
+  </data>
+  <data name="Widget_Countdown_InHoliday" xml:space="preserve">
+    <value>In {0} · {1}d left</value>
+  </data>
+  <data name="Widget_Countdown_InPrefix" xml:space="preserve">
+    <value>In</value>
+  </data>
+  <data name="Widget_Countdown_MakeupSummary" xml:space="preserve">
+    <value>Makeup work: {0}</value>
+  </data>
+  <data name="Widget_Countdown_Empty" xml:space="preserve">
+    <value>No upcoming holiday data</value>
+  </data>
+  <data name="Widget_Countdown_NextTerm" xml:space="preserve">
+    <value>Next solar term: {0} ({1})</value>
+  </data>
+  <data name="Widget_Countdown_Following" xml:space="preserve">
+    <value>Then: {0} ({1})</value>
+  </data>
 </root>
