@@ -1,6 +1,7 @@
 ﻿using CalendarWinUI3.Models.Accounts;
 using CalendarWinUI3.Models.Utils;
 using CalendarWinUI3.Views.Helpers;
+using CalendarWinUI3.Widgets;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -187,6 +188,7 @@ namespace CalendarWinUI3.Views
                 if (comboBox.SelectedItem is ComboBoxItem selectedItem)
                 {
                     localSettings.Values["StartDay"] = selectedItem.Tag.ToString();
+                    _ = FluentCalendarWidgetProvider.RefreshAllWidgetsAsync();
                 }                
             }
         }
@@ -509,6 +511,8 @@ namespace CalendarWinUI3.Views
             {
                 ApplicationLanguages.PrimaryLanguageOverride = lang;
             }
+
+            _ = FluentCalendarWidgetProvider.RefreshAllWidgetsAsync();
 
         }
     }

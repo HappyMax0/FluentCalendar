@@ -46,6 +46,50 @@ namespace CalendarWinUI3
             contentFrame.Navigate(typeof(OldAlmanacPage), date, new DrillInNavigationTransitionInfo());
         }
 
+        public void NavigateToHolidays()
+        {
+            SelectNavItemByTag("Holidays");
+            contentFrame.Navigate(typeof(HolidaysPage), null, new DrillInNavigationTransitionInfo());
+        }
+
+        /// <summary>
+        /// 处理来自 Windows 11 小组件的 fluentcalendar:// 深层链接导航。
+        /// 支持：fluentcalendar://calendar?date=yyyy-MM-dd、fluentcalendar://almanac?date=yyyy-MM-dd、fluentcalendar://holidays
+        /// </summary>
+        public void HandleProtocolUri(Uri uri)
+        {
+            if (uri == null || !string.Equals(uri.Scheme, "fluentcalendar", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            string host = (uri.Host ?? string.Empty).ToLowerInvariant();
+            DateTime targetDate = DateTime.Today;
+
+            string query = uri.Query?.TrimStart('?') ?? string.Empty;
+            foreach (string pair in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                int eq = pair.IndexOf('=');
+                if (eq > 0 && string.Equals(pair.Substring(0, eq), "date", StringComparison.OrdinalIgnoreCase))
+                {
+                    string val = Uri.UnescapeDataString(pair.Substring(eq + 1));
+                    if (DateTime.TryParseExact(val, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsed))
+                        targetDate = parsed;
+                }
+            }
+
+            switch (host)
+            {
+                case "almanac":
+                    NavigateToAlmanac(targetDate);
+                    break;
+                case "holidays":
+                    NavigateToHolidays();
+                    break;
+                default:
+                    NavigateToCalendar(targetDate);
+                    break;
+            }
+        }
+
         private void NavSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
         {
             if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;

@@ -21,6 +21,13 @@
 * **Microsoft**：在 [Microsoft Entra 应用注册](https://entra.microsoft.com/) 创建应用，账户类型选“任何组织目录中的账户和个人 Microsoft 账户”，平台选“移动和桌面应用程序”并添加重定向 URI `http://localhost`，API 权限添加 `Calendars.Read`、`User.Read`。
 * **Google**：在 [Google Cloud Console](https://console.cloud.google.com/) 启用 Google Calendar API，创建“桌面应用”类型的 OAuth 客户端（需同时填写客户端密钥，桌面应用的密钥不具备保密性）。
 
+## Windows 11 小组件（Widgets）
+应用作为打包 MSIX 进程外 COM Widget Provider 注册了 3 个原生 Windows 11 小组件（需在 Windows 11 小组件面板中点击 `+` 添加，调试侧载需开启开发者模式）：
+
+* **万年历月历（中 / 大尺寸）**：支持直接在小组件内点击 `◀ / 今 / ▶` 翻月，展示农历/节日/节气及法定「休/班」标记，点击日期直达应用对应日期。
+* **今日老黄历（小 / 中 / 大尺寸）**：展示公历/农历、干支生肖、宜忌双色卡片、建星五行；大尺寸额外展示神煞、胎神、彭祖百忌、星宿与今日同步日程，点击直达老黄历页。
+* **下个假期倒计时（小 / 中尺寸）**：跨年计算当前所选地区下个法定节假日倒计时、假期中剩余天数、补班提醒、下个二十四节气与再下个假期，点击直达节假日页。
+
 ## 下载地址
 [Microsoft Store](https://apps.microsoft.com/detail/9NBDV523LTZN)
 

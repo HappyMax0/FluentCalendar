@@ -4,13 +4,15 @@
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap rescap">
+  IgnorableNamespaces="uap uap3 com rescap">
 
   <Identity
     Name="MAX.FluentCalendarWinUI3-"
     Publisher="CN=87FE97BE-6C0A-49EB-9F90-E24CB6A596CE"
-    Version="3.0.0.0" />
+    Version="3.1.0.0" />
 
   <mp:PhoneIdentity PhoneProductId="4daaf0c5-758e-4566-a670-5dc370ebafe7" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
@@ -22,15 +24,15 @@
 
   <Dependencies>
     <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
-    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0" />
   </Dependencies>
 
   <Resources>
-	  <Resource Language="en-US"/>
-	  <Resource Language="zh-CN"/>
-	  <Resource Language="zh-TW"/>
-	  <Resource Language="zh-HK"/>
-	  <Resource Language="zh-MO"/>
+    <Resource Language="en-US"/>
+    <Resource Language="zh-CN"/>
+    <Resource Language="zh-TW"/>
+    <Resource Language="zh-HK"/>
+    <Resource Language="zh-MO"/>
   </Resources>
 
   <Applications>
@@ -43,9 +45,149 @@
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
-        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png"  Square71x71Logo="Assets\SmallTile.png" Square310x310Logo="Assets\LargeTile.png"/>
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\SmallTile.png" Square310x310Logo="Assets\LargeTile.png"/>
         <uap:SplashScreen Image="Assets\SplashScreen.png" />
       </uap:VisualElements>
+
+      <Extensions>
+        <!-- 小组件点击深层链接协议：fluentcalendar://calendar|almanac|holidays -->
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="fluentcalendar">
+            <uap:DisplayName>FluentCalendar</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+
+        <!-- Windows 11 Widgets 进程外 COM 服务器 -->
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:ExeServer Executable="FluentCalendar.exe" Arguments="-RegisterProcessAsComServer" DisplayName="FluentCalendar Widget Provider">
+              <com:Class Id="A47C8E2F-6B1D-4E93-9C4A-7D5E2F1B8A30" DisplayName="FluentCalendarWidgetProvider" />
+            </com:ExeServer>
+          </com:ComServer>
+        </com:Extension>
+
+        <!-- Windows 11 Widgets 扩展定义（月历 / 今日老黄历 / 下个假期倒计时） -->
+        <uap3:Extension Category="windows.appExtension">
+          <uap3:AppExtension Name="com.microsoft.windows.widgets"
+                             DisplayName="FluentCalendar"
+                             Id="FluentCalendarWidgets"
+                             PublicFolder="Assets">
+            <uap3:Properties>
+              <WidgetProvider>
+                <ProviderIcons>
+                  <Icon Path="Assets\Widgets\ProviderIcon.png" />
+                </ProviderIcons>
+                <Activation>
+                  <CreateInstance ClassId="A47C8E2F-6B1D-4E93-9C4A-7D5E2F1B8A30" />
+                </Activation>
+                <Definitions>
+                  <!-- 1. 月历小组件 -->
+                  <Definition Id="FluentCalendar_MonthlyCalendar"
+                              DisplayName="ms-resource:Resources/Widget_Calendar_DisplayName"
+                              Description="ms-resource:Resources/Widget_Calendar_Description"
+                              AllowMultiple="true">
+                    <Capabilities>
+                      <Capability>
+                        <Size Name="medium" />
+                      </Capability>
+                      <Capability>
+                        <Size Name="large" />
+                      </Capability>
+                    </Capabilities>
+                    <ThemeResources>
+                      <Icons>
+                        <Icon Path="Assets\Widgets\ProviderIcon.png" />
+                      </Icons>
+                      <Screenshots>
+                        <Screenshot Path="Assets\Widgets\Calendar_Preview_Light.png" DisplayAltText="ms-resource:Resources/Widget_Calendar_DisplayName" />
+                      </Screenshots>
+                      <DarkMode>
+                        <Screenshots>
+                          <Screenshot Path="Assets\Widgets\Calendar_Preview_Dark.png" DisplayAltText="ms-resource:Resources/Widget_Calendar_DisplayName" />
+                        </Screenshots>
+                      </DarkMode>
+                      <LightMode>
+                        <Screenshots>
+                          <Screenshot Path="Assets\Widgets\Calendar_Preview_Light.png" DisplayAltText="ms-resource:Resources/Widget_Calendar_DisplayName" />
+                        </Screenshots>
+                      </LightMode>
+                    </ThemeResources>
+                  </Definition>
+
+                  <!-- 2. 今日老黄历小组件 -->
+                  <Definition Id="FluentCalendar_TodayAlmanac"
+                              DisplayName="ms-resource:Resources/Widget_Almanac_DisplayName"
+                              Description="ms-resource:Resources/Widget_Almanac_Description"
+                              AllowMultiple="true">
+                    <Capabilities>
+                      <Capability>
+                        <Size Name="small" />
+                      </Capability>
+                      <Capability>
+                        <Size Name="medium" />
+                      </Capability>
+                      <Capability>
+                        <Size Name="large" />
+                      </Capability>
+                    </Capabilities>
+                    <ThemeResources>
+                      <Icons>
+                        <Icon Path="Assets\Widgets\ProviderIcon.png" />
+                      </Icons>
+                      <Screenshots>
+                        <Screenshot Path="Assets\Widgets\Almanac_Preview_Light.png" DisplayAltText="ms-resource:Resources/Widget_Almanac_DisplayName" />
+                      </Screenshots>
+                      <DarkMode>
+                        <Screenshots>
+                          <Screenshot Path="Assets\Widgets\Almanac_Preview_Dark.png" DisplayAltText="ms-resource:Resources/Widget_Almanac_DisplayName" />
+                        </Screenshots>
+                      </DarkMode>
+                      <LightMode>
+                        <Screenshots>
+                          <Screenshot Path="Assets\Widgets\Almanac_Preview_Light.png" DisplayAltText="ms-resource:Resources/Widget_Almanac_DisplayName" />
+                        </Screenshots>
+                      </LightMode>
+                    </ThemeResources>
+                  </Definition>
+
+                  <!-- 3. 下个假期倒计时小组件 -->
+                  <Definition Id="FluentCalendar_HolidayCountdown"
+                              DisplayName="ms-resource:Resources/Widget_Countdown_DisplayName"
+                              Description="ms-resource:Resources/Widget_Countdown_Description"
+                              AllowMultiple="true">
+                    <Capabilities>
+                      <Capability>
+                        <Size Name="small" />
+                      </Capability>
+                      <Capability>
+                        <Size Name="medium" />
+                      </Capability>
+                    </Capabilities>
+                    <ThemeResources>
+                      <Icons>
+                        <Icon Path="Assets\Widgets\ProviderIcon.png" />
+                      </Icons>
+                      <Screenshots>
+                        <Screenshot Path="Assets\Widgets\Countdown_Preview_Light.png" DisplayAltText="ms-resource:Resources/Widget_Countdown_DisplayName" />
+                      </Screenshots>
+                      <DarkMode>
+                        <Screenshots>
+                          <Screenshot Path="Assets\Widgets\Countdown_Preview_Dark.png" DisplayAltText="ms-resource:Resources/Widget_Countdown_DisplayName" />
+                        </Screenshots>
+                      </DarkMode>
+                      <LightMode>
+                        <Screenshots>
+                          <Screenshot Path="Assets\Widgets\Countdown_Preview_Light.png" DisplayAltText="ms-resource:Resources/Widget_Countdown_DisplayName" />
+                        </Screenshots>
+                      </LightMode>
+                    </ThemeResources>
+                  </Definition>
+                </Definitions>
+              </WidgetProvider>
+            </uap3:Properties>
+          </uap3:AppExtension>
+        </uap3:Extension>
+      </Extensions>
     </Application>
   </Applications>
 

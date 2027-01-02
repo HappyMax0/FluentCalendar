@@ -728,4 +728,91 @@
   <data name="Search_Page_SettingsDesc" xml:space="preserve">
     <value>外观、语言、节假日地区与 Microsoft/Google/ICS 同步</value>
   </data>
+  <data name="Widget_Calendar_DisplayName" xml:space="preserve">
+    <value>万年历月历</value>
+  </data>
+  <data name="Widget_Calendar_Description" xml:space="preserve">
+    <value>支持翻月查看农历、节气与法定节假日「休/班」标记的月历小组件</value>
+  </data>
+  <data name="Widget_Almanac_DisplayName" xml:space="preserve">
+    <value>今日老黄历</value>
+  </data>
+  <data name="Widget_Almanac_Description" xml:space="preserve">
+    <value>展示今日农历干支、生肖、宜忌、建星五行、神煞与今日日程</value>
+  </data>
+  <data name="Widget_Countdown_DisplayName" xml:space="preserve">
+    <value>下个假期倒计时</value>
+  </data>
+  <data name="Widget_Countdown_Description" xml:space="preserve">
+    <value>统计所选地区下个法定节假日倒计时、补班提醒与下个二十四节气</value>
+  </data>
+  <data name="Widget_TodayShort" xml:space="preserve">
+    <value>今</value>
+  </data>
+  <data name="Widget_Badge_Holiday" xml:space="preserve">
+    <value>休</value>
+  </data>
+  <data name="Widget_Badge_Workday" xml:space="preserve">
+    <value>班</value>
+  </data>
+  <data name="Widget_Region_CN" xml:space="preserve">
+    <value>中国大陆</value>
+  </data>
+  <data name="Widget_Region_HK" xml:space="preserve">
+    <value>香港特别行政区</value>
+  </data>
+  <data name="Widget_Region_MO" xml:space="preserve">
+    <value>澳门特别行政区</value>
+  </data>
+  <data name="Widget_Region_TW" xml:space="preserve">
+    <value>台湾、澎湖、金门、马祖</value>
+  </data>
+  <data name="Widget_Almanac_Yi" xml:space="preserve">
+    <value>宜</value>
+  </data>
+  <data name="Widget_Almanac_Ji" xml:space="preserve">
+    <value>忌</value>
+  </data>
+  <data name="Widget_Almanac_GoodGods" xml:space="preserve">
+    <value>吉神宜趋</value>
+  </data>
+  <data name="Widget_Almanac_BadGods" xml:space="preserve">
+    <value>凶神宜忌</value>
+  </data>
+  <data name="Widget_Almanac_FetusDay" xml:space="preserve">
+    <value>今日胎神</value>
+  </data>
+  <data name="Widget_Almanac_PengZu" xml:space="preserve">
+    <value>彭祖百忌</value>
+  </data>
+  <data name="Widget_Almanac_NineStar" xml:space="preserve">
+    <value>日九星</value>
+  </data>
+  <data name="Widget_Almanac_TwentyEightStar" xml:space="preserve">
+    <value>二十八宿</value>
+  </data>
+  <data name="Widget_Almanac_TodayEvents" xml:space="preserve">
+    <value>今日日程</value>
+  </data>
+  <data name="Widget_Countdown_Kicker" xml:space="preserve">
+    <value>下个法定节假日</value>
+  </data>
+  <data name="Widget_Countdown_InHoliday" xml:space="preserve">
+    <value>正值 {0} · 余 {1} 天</value>
+  </data>
+  <data name="Widget_Countdown_InPrefix" xml:space="preserve">
+    <value>还有</value>
+  </data>
+  <data name="Widget_Countdown_MakeupSummary" xml:space="preserve">
+    <value>补班：{0}</value>
+  </data>
+  <data name="Widget_Countdown_Empty" xml:space="preserve">
+    <value>暂无近期假期数据</value>
+  </data>
+  <data name="Widget_Countdown_NextTerm" xml:space="preserve">
+    <value>下个节气：{0} ({1})</value>
+  </data>
+  <data name="Widget_Countdown_Following" xml:space="preserve">
+    <value>再下个：{0} ({1})</value>
+  </data>
 </root>
